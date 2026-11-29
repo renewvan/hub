@@ -1,0 +1,17 @@
+# go2rtc — camera restream server ("Van camera stack v1" wayfinder map, issue #224).
+# Streams are named <camera>_<quality> so a second camera joins as another pair;
+# the WS01 (ipcd firmware) serves RTSP on 8554 with /main and /sub.
+# CAMERA_HOST comes from the container environment (compose -> .env, seeded by
+# bin/deploy.sh): a camera DHCP change is a .env edit, not a repo change.
+streams:
+  ws01_main: rtsp://${CAMERA_HOST}:8554/main # 1080p15 H.264 + G.711
+  ws01_sub: rtsp://${CAMERA_HOST}:8554/sub # 360p15 H.264 + G.711; the future Frigate detect feed
+
+api:
+  listen: ":1984"
+
+rtsp:
+  listen: ":8554"
+
+webrtc:
+  listen: ":8555"

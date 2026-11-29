@@ -516,6 +516,32 @@ services:
       - caddy-data:/data
       - caddy-config:/config
 
+  # Camera restream server for the video stack ("Van camera stack v1" wayfinder map, issue #224):
+  # RTSP in/out, the WebRTC/MSE live view the dashboard and phones will embed, and later the
+  # feed Frigate detects on. Host networking is go2rtc's own documented Docker mode: WebRTC
+  # ICE must advertise the Pi's real addresses, and a bridge would hand browsers the
+  # docker-bridge IP as candidate. This host has no uplink interface of its own (the
+  # Teltonika is the uplink and firewalls WAN -> LAN), so :1984/:8554/:8555 are reachable
+  # from the van LAN and the tailnet only, never from the internet — unlike mosquitto/caddy,
+  # the no-0.0.0.0 rule (docs/reference.md "Broker reachability") protects against uplink
+  # interfaces, which the Pi does not have. Ports: 1984 API + UI, 8554 RTSP, 8555 WebRTC.
+  go2rtc:
+    image: alexxit/go2rtc:1.9.15@sha256:e098de5c2f8040dc3d4784ed2d5cfdac3b0979f9349afe587ef6a670a14b9f4d
+    container_name: renewvan-go2rtc
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      # The camera's van-LAN address; seeded into .env by bin/deploy.sh so a camera
+      # DHCP change is a .env edit, not a repo change.
+      CAMERA_HOST: ${CAMERA_HOST:?set CAMERA_HOST to the camera's van-LAN address}
+    volumes:
+      - ./docker/go2rtc.yaml:/config/go2rtc.yaml:ro
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 volumes:
   mosquitto-data:
   mosquitto-log:
