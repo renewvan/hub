@@ -10,7 +10,6 @@ Thumbs.db
 .idea/
 *.swp
 docs/pi-agent-sudo-setup.md
-.scratch/
 
 # Node
 node_modules/
@@ -46,3 +45,4 @@ __pycache__/
 *.pyc
 # graphify knowledge graph output
 graphify-out/
+.scratch/
