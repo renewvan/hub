@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: rejected
 ---
 
 # The heater Driver feeds a room temperature to the heater as its panel sensor (`0x11`)
@@ -19,7 +19,11 @@ A thermostat in a hub plugin that only uses the normal commands, as ADR 0021 sug
 - **A reading that goes bad stops the feed, not the heater.** The Driver stops sending `0x11`, clears `room_temperature_c` and logs one ERROR. It still never stops or re-commands the heater by itself (ADR 0021). What the heater then does is its own behaviour, and that is the gate for accepting this ADR (Blocked on).
 - **Sending a reading is not a command.** `0x11` changes no setting. It is not gated by `commands_enabled` and is not retried; a missed one is replaced by the next poll's. Switching to `room_temperature` is a normal `mode/set`, gated as usual.
 
-## Blocked on (a human-present bench check)
+## Rejected (2026-11-30)
+
+Not needed for this van. A DIY external probe is wired to the heater and the heater regulates on it in its own mode 3 (`external_temperature`), bench-verified 2026-11-30: at full power with the probe at 8 C and a 20 C setpoint, it paused (3.4) at once when the probe was warmed past the setpoint. That gives the heater's own regulation on a room reading, which is what this ADR wanted, without the Driver sending a frame every poll and without the open question of what the heater does when the feed stops. The rejected alternative "A DIY or genuine external probe (mode 3)" below is the decision taken instead. ADR 0021's rejection of a Driver-side `0x11` feed stands. If a van without a probe needs room regulation later, start from this ADR and its bench questions (driver-autoterm `docs/bench-pu27-settings.md` Part D, `tools/bench_room_feed.py`).
+
+## Blocked on (a human-present bench check, never run)
 
 - With the heater in mode 2 and running, sending fixed values (`0x11` = 10 °C, then 28 °C, setpoint 20 °C): does the heater raise and then lower its power, or pause, the way it does on its own sensor?
 - **When `0x11` stops while running in mode 2, what does the heater do, and after how long?** It might fall back to its own sensor, hold the last value, stop with an error, or keep going. This ADR is accepted only if that behaviour is safe without the Driver acting. If the heater keeps heating on the last value indefinitely, this ADR is rejected or reworked.
@@ -30,7 +34,7 @@ A thermostat in a hub plugin that only uses the normal commands, as ADR 0021 sug
 - **A hub-plugin thermostat using the normal commands** (the ADR 0021 suggestion). Rejected: setpoint nudging or start/stop cycling around a target is cruder than the heater's own regulation, and frequent starts wear a diesel heater. It stays the fallback if the bench check fails.
 - **Sending the target temperature when there is no reading.** One open-source ESP32 bridge does this. Rejected: the heater would believe the room is at the setpoint and regulate on nothing.
 - **Holding the last good reading while the sensor is out.** Rejected: a stale "room is cold" keeps the heater burning.
-- **A DIY or genuine external probe (mode 3).** Not rejected, but not needed for this: it is hardware, and it does not move with the Pi's sensors. It remains available.
+- **A DIY or genuine external probe (mode 3).** Chosen instead (2026-11-30): see Rejected above. It is hardware and does not move with the Pi's sensors, but the heater regulates on it by itself.
 - **Picking the room sensor automatically.** Rejected: a probe in the fridge or the engine bay would be just as "available".
 
 ## Why this is an ADR

@@ -59,7 +59,7 @@ Verified and no longer listed here: the `0x0F` status poll, the `0x02` settings 
 - **A toggle command.** Rejected, as for the relay: not idempotent.
 - **The Driver re-asserting a desired state after a restart.** Rejected: a stale "on" would light a flame the user no longer wants.
 - **A software thermal cutoff or watchdog stop.** Rejected: the heater's own protection is the authority, and a Driver that stops it on a stale link would act on a guess.
-- **A Driver-side `0x11` temperature feed.** Rejected: the Driver never sends `0x11`; a future thermostat would be a hub plugin using the normal commands. _Reconsidered in [ADR 0031](0031-heater-room-temperature-feed.md) (proposed): with the panel unplugged, the Driver would feed a room sensor as the panel's reading. Until 0031 is accepted, this rejection stands._
+- **A Driver-side `0x11` temperature feed.** Rejected: the Driver never sends `0x11`; a future thermostat would be a hub plugin using the normal commands. _Reconsidered in [ADR 0031](0031-heater-room-temperature-feed.md), which was itself rejected (2026-11-30) in favour of an external probe wired to the heater (mode 3): this rejection stands._
 - **A per-command rejection topic.** Rejected: the retained field changing is the single confirmation path.
 - **Commands enabled by default.** Rejected: the broker is anonymous.
 - **Modelling the heater as a Relay.** Rejected: a relay latches an output and knows nothing about the load; a heater has phases and faults.
