@@ -13,7 +13,7 @@ Who may publish a command is decided by the broker's per-client accounts and ACL
 - **Topics.** `renewvan/heater/<id>/<field>`, retained for fields. The Driver key is `heater`; the manifest declares `publishes: [heater]`.
 - **Unknown is absent.** A value the heater cannot supply is an empty retained payload (ADR 0008 "no value"), never `null`, never `0`.
 - **Commands** (unretained, strict JSON, documented in the schema description, no separate schema files, per ADR 0013): `set` (`true`/`false`, never a toggle), `mode/set`, `setpoint_c/set` (1-30), `power_level/set` (0-9), `thermostat/set` (`true`/`false`), `ventilating/set` (`true`/`false`), `clear_error/set` (`true` only).
-- **Per phase.** `set` true starts only from `off` with `error_code` 0, using the settings the heater reported. `ventilating/set` true starts fan-only (using the read `power_level`) only from `off`; it is confirmed only by status `3.35`. Settings writes are refused during `shutting_down` and while ventilating, and accepted in `standby`. `stop` is always accepted, whatever the phase or run time. `clear_error/set` is refused by the Driver (WARNING) until verified on hardware, `ventilating/set` is accepted from driver v0.4.0 but its frame is not yet bench-verified, and the `0x0D` unblock is never exposed.
+- **Per phase.** `set` true starts only from `off` with `error_code` 0, using the settings the heater reported. `ventilating/set` true starts fan-only (using the read `power_level`) only from `off`; it is confirmed only by status `3.35`. Settings writes are refused during `shutting_down` and while ventilating, and accepted in `standby`. `stop` is always accepted, whatever the phase or run time. `clear_error/set` is refused by the Driver (WARNING) until verified on hardware, `ventilating/set` is accepted from driver v0.4.0 and its frame is bench-verified (2026-11-30), and the `0x0D` unblock is never exposed.
 
 ## Command-safety rules
 
@@ -50,10 +50,8 @@ The Driver maps the status code through a table. The state names are ours, not t
 Verified and no longer listed here: the `0x0F` status poll, the `0x02` settings read, live `mode`/`setpoint_c`/`power_level` writes and Thermostat (`thermostat/set`, the `wait_mode` byte; driver-autoterm, 2026-11-13), and that the init sequence is not needed (`send_init` defaults off). Every item below is an unverified default, not a fact, and is to be revisited after a human-present bench check:
 
 - the `0x0D` unblock (never exposed);
-- the `setpoint_c` bounds (stop from `standby` 3.5 verified 2026-11-30);
+- (verified 2026-11-30: the 1-30 `setpoint_c` bounds, stop from `standby` 3.5 and from the 3.4 purge, early stop during 2.x, regulation on the external probe, and status `3.35` with the `0x23` ventilate frame);
 - the `clear_error` frame (refused);
-- status code `3.35`, and the `0x23` ventilate frame behind `ventilating/set` (accepted from v0.4.0; the first real send needs a human-present bench check);
-- stop during `1.x`/`2.x` (early stop);
 - which panel mode `thermostat` (`wait_mode` 1) is. The Comfort Control manual (§3.3) says Thermostat stops combustion _and_ the fan at the target, while Heat + ventilation stops combustion and keeps ventilating until 5 °C below it. The 2026-11-13 run showed the fan at about 2400 rpm in `3.5`, which matches Heat + ventilation unless the fan byte is wrong. Until a check at the heater (in `3.5`, is air still blowing? then `wait_mode` 3), "Thermostat" in this ADR means "burner pauses at the target", not the panel's mode of that name. Third-party evidence (2026-11) agrees with the Heat + ventilation reading: schroeder-robert/vantelligence_connector labels `wait_mode` 0 temperature hold, 1 Heat + ventilation, 2 stepped power and 3 Thermostat, and the Autoterm Test profile for the AIR 2D names 3.4 "blowdown before ventilation" and 3.5 "ventilation". **Bench 2026-11-30 (driver-autoterm `docs/bench-status-bytes.md`): settled.** In 3.5 with `wait_mode` 1 the fan kept blowing (felt at the outlet): it is the panel's Heat + ventilation. `wait_mode` 3 kept burning at minimum for 8 minutes above the setpoint, so it is not the fan-off Thermostat either; no byte for that is known. `thermostat` keeps its name on the wire and means "the burner pauses at the target, the fan keeps running". The same session verified stop from `standby` (3.5 to 0.1).
 
 ## Rejected alternatives
@@ -61,7 +59,7 @@ Verified and no longer listed here: the `0x0F` status poll, the `0x02` settings 
 - **A toggle command.** Rejected, as for the relay: not idempotent.
 - **The Driver re-asserting a desired state after a restart.** Rejected: a stale "on" would light a flame the user no longer wants.
 - **A software thermal cutoff or watchdog stop.** Rejected: the heater's own protection is the authority, and a Driver that stops it on a stale link would act on a guess.
-- **A Driver-side `0x11` temperature feed.** Rejected: the Driver never sends `0x11`; a future thermostat would be a hub plugin using the normal commands. _Reconsidered in [ADR 0031](0031-heater-room-temperature-feed.md) (proposed): with the panel unplugged, the Driver would feed a room sensor as the panel's reading. Until 0031 is accepted, this rejection stands._
+- **A Driver-side `0x11` temperature feed.** Rejected: the Driver never sends `0x11`; a future thermostat would be a hub plugin using the normal commands. _Reconsidered in [ADR 0031](0031-heater-room-temperature-feed.md), which was itself rejected (2026-11-30) in favour of an external probe wired to the heater (mode 3): this rejection stands._
 - **A per-command rejection topic.** Rejected: the retained field changing is the single confirmation path.
 - **Commands enabled by default.** Rejected: the broker is anonymous.
 - **Modelling the heater as a Relay.** Rejected: a relay latches an output and knows nothing about the load; a heater has phases and faults.
