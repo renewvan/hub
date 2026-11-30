@@ -13,6 +13,12 @@ services:
     ports:
       - "${MQTT_BIND_ADDR:?set MQTT_BIND_ADDR to the Pi LAN IP}:1883:1883"
       - "${MQTT_BIND_ADDR:?set MQTT_BIND_ADDR to the Pi LAN IP}:9001:9001"
+      # Tailscale address too, like caddy's 443: the broker is behind per-client auth and the ACL
+      # (allow_anonymous false after the cutover), so this exposes an authenticated, read-mostly
+      # broker to the private tailnet only — letting MQTT clients on tailnet devices (MQTT Explorer
+      # on the NAS, dev laptops) connect without each host enabling accept-routes for the van-LAN
+      # subnet route. 1883 only: browsers keep using caddy's /mqtt on 443, so 9001 stays LAN-only.
+      - "${TAILSCALE_BIND_ADDR:?set TAILSCALE_BIND_ADDR to the Pi Tailscale IPv4 (tailscale ip -4)}:1883:1883"
 
   # Caddy 443 (dashboard, /mqtt, /influx): van-LAN and tailnet addresses only, never every interface.
   # Caddy's 80 on the same two addresses serves nothing but the automatic 308 redirect to https, so a
