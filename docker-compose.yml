@@ -46,9 +46,10 @@ services:
       - no-new-privileges:true
     # Loopback only here (local dev, host plugins: kiosk, tailscale). The Pi also publishes
     # these ports on its van-LAN address through docker-compose.lan.yml, selected by
-    # COMPOSE_FILE in its .env (bin/deploy.sh seeds it). Never 0.0.0.0: an uplink interface
-    # (cellular/Starlink) must not reach an anonymous broker. Containers use the compose
-    # network, not these ports. Check: docs/reference.md "Broker reachability".
+    # COMPOSE_FILE in its .env (bin/deploy.sh seeds it), and 1883 on its Tailscale address.
+    # Never 0.0.0.0: an uplink interface (cellular/Starlink) must not reach an anonymous
+    # broker. Containers use the compose network, not these ports. Check:
+    # docs/reference.md "Broker reachability".
     ports:
       - "127.0.0.1:1883:1883"
       - "127.0.0.1:9001:9001"
