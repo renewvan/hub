@@ -124,16 +124,48 @@ class HubVersionTests(unittest.TestCase):
         self.assertEqual(hub_status.hub_version(), "dev")
 
 
+class DashboardVersionTests(unittest.TestCase):
+    def _stamp(self, text: str | None):
+        """Point DASHBOARD_VERSION_FILE at a temp file holding `text`; None leaves it missing."""
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / "DASHBOARD_VERSION"
+        if text is not None:
+            path.write_text(text)
+        patcher = mock.patch.object(hub_status, "DASHBOARD_VERSION_FILE", path)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_reads_the_image_tag_deploy_wrote_without_its_trailing_newline(self):
+        self._stamp("v0.38.0\n")
+        self.assertEqual(hub_status.dashboard_version(), "v0.38.0")
+
+    def test_no_stamp_is_null_because_the_hub_cannot_tell_which_dashboard_runs(self):
+        self._stamp(None)
+        self.assertIsNone(hub_status.dashboard_version())
+
+    def test_blank_stamp_is_null_because_the_schema_forbids_an_empty_version(self):
+        self._stamp("  \n")
+        self.assertIsNone(hub_status.dashboard_version())
+
+
 class HubStatusPayloadTests(unittest.TestCase):
     def test_payload_has_exactly_the_schema_fields(self):
         with (
             mock.patch.object(hub_status, "default_route_ip", return_value="192.168.10.50"),
             mock.patch.object(hub_status.socket, "gethostname", return_value="renewvan"),
             mock.patch.object(hub_status, "hub_version", return_value="v0.4.0"),
+            mock.patch.object(hub_status, "dashboard_version", return_value="v0.38.0"),
         ):
             payload = hub_status.hub_status()
         self.assertEqual(
-            payload, {"ip": "192.168.10.50", "hostname": "renewvan", "version": "v0.4.0"}
+            payload,
+            {
+                "ip": "192.168.10.50",
+                "hostname": "renewvan",
+                "version": "v0.4.0",
+                "dashboard_version": "v0.38.0",
+            },
         )
         self.assertEqual(set(payload), set(SCHEMA["properties"]))
         self.assertEqual(set(payload), set(SCHEMA["required"]))
@@ -143,10 +175,11 @@ class HubStatusPayloadTests(unittest.TestCase):
             mock.patch.object(hub_status, "default_route_ip", return_value=None),
             mock.patch.object(hub_status.socket, "gethostname", return_value="renewvan"),
             mock.patch.object(hub_status, "hub_version", return_value="dev"),
+            mock.patch.object(hub_status, "dashboard_version", return_value=None),
         ):
             self.assertEqual(
                 hub_status.hub_status(),
-                {"ip": None, "hostname": "renewvan", "version": "dev"},
+                {"ip": None, "hostname": "renewvan", "version": "dev", "dashboard_version": None},
             )
 
     def test_empty_hostname_is_null_because_the_schema_forbids_an_empty_string(self):
@@ -301,7 +334,9 @@ class SettingsWiringTests(_Settings):
         self.assertFalse(any(s.path.exists() for s in hub_status.SETTINGS))
 
     def test_status_payload_is_untouched_by_the_settings(self):
-        self.assertEqual(set(hub_status.hub_status()), {"ip", "hostname", "version"})
+        self.assertEqual(
+            set(hub_status.hub_status()), {"ip", "hostname", "version", "dashboard_version"}
+        )
 
     def test_the_broker_lets_the_hub_write_exactly_its_state_topics_and_command_their_sets(self):
         # bin/broker-clients.conf is the broker's list of who writes what (ADR 0025)

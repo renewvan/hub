@@ -2,9 +2,9 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/hub-status.schema.json",
   "title": "hub-status",
-  "description": "Payload published retained by the hub plugin to renewvan/hub/status. Reports the Raspberry Pi's own local-network address, read from the Pi itself, so it exists whether or not a router Driver is installed, and the version of the hub (this repo's compose stack and schema) the Pi was deployed from. Published every 30 s and on change.",
+  "description": "Payload published retained by the hub plugin to renewvan/hub/status. Reports the Raspberry Pi's own local-network address, read from the Pi itself, so it exists whether or not a router Driver is installed, and the version of the hub (this repo's compose stack and schema) the Pi was deployed from, and the version of the dashboard image that deploy started. Published every 30 s and on change.",
   "type": "object",
-  "required": ["ip", "hostname", "version"],
+  "required": ["ip", "hostname", "version", "dashboard_version"],
   "additionalProperties": false,
   "properties": {
     "ip": {
@@ -22,6 +22,11 @@
       "type": "string",
       "minLength": 1,
       "description": "The version of the hub deployed on the Pi, stamped by bin/deploy.sh from the deploying checkout's 'git describe --tags --always --dirty' (a release tag, a tag-plus-commits string, a bare commit hash, or a '-dirty' variant of any of those), or the literal 'dev' when no stamp was written. Same convention as the Driver info 'version'. Never read from a hand-edited file in the repo."
+    },
+    "dashboard_version": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "description": "The version of the dashboard deployed on the Pi (the kiosk's app): the tag of the ghcr.io/renewvan/dashboard image in the docker-compose.yml bin/deploy.sh deployed (e.g. 'v0.38.0'), stamped by bin/deploy.sh beside 'version'. Null when no stamp was written (a Pi deployed before this field, or a plugin run from a checkout). Clients that read the hub's status must accept a payload without it, from a hub plugin older than this field."
     }
   }
 }

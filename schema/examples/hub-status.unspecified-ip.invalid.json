@@ -1,5 +1,6 @@
 {
   "ip": "0.0.0.0",
   "hostname": "renewvan",
-  "version": "dev"
+  "version": "dev",
+  "dashboard_version": "v0.38.0"
 }

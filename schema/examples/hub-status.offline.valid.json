@@ -1,1 +1,6 @@
-{ "ip": null, "hostname": "renewvan", "version": "v0.4.0-3-g6a77a25-dirty" }
+{
+  "ip": null,
+  "hostname": "renewvan",
+  "version": "v0.4.0-3-g6a77a25-dirty",
+  "dashboard_version": null
+}

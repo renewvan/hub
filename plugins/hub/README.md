@@ -1,6 +1,6 @@
 # plugins/hub
 
-Publishes the Pi's own local-network address and the hub's version to the Renewvan MQTT bus, so the dashboard can show the hub's IP and, under Settings › General › Firmware, which hub release is running. It reads the address from the Pi itself, so it works whether or not a router Driver is installed. It also owns the shared **Primary battery**, entity **icons** and **relay groups** settings (below). Shipped by default; nothing to configure.
+Publishes the Pi's own local-network address and the hub's and dashboard's versions to the Renewvan MQTT bus, so the dashboard can show the hub's IP and, under Settings › General › Firmware, which hub and dashboard releases are running. It reads the address from the Pi itself, so it works whether or not a router Driver is installed. It also owns the shared **Primary battery**, entity **icons** and **relay groups** settings (below). Shipped by default; nothing to configure.
 
 ## MQTT topics
 
@@ -31,19 +31,23 @@ Publishes the Pi's own local-network address and the hub's version to the Renewv
 {
   "ip": "192.168.10.50",
   "hostname": "renewvan",
-  "version": "v0.4.0"
+  "version": "v0.4.0",
+  "dashboard_version": "v0.38.0"
 }
 ```
 
-| Field      | Type           | Description                                                                                                                                          |
-| ---------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ip`       | string \| null | Source IPv4 of the Pi's default route. `null` when the Pi has no default route.                                                                      |
-| `hostname` | string \| null | The Pi's hostname. `null` when unreadable.                                                                                                           |
-| `version`  | string         | The hub release deployed on the Pi: `git describe --tags --always --dirty` of the checkout `bin/deploy.sh` ran from, or `dev` when none was stamped. |
+| Field               | Type           | Description                                                                                                                                                                           |
+| ------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ip`                | string \| null | Source IPv4 of the Pi's default route. `null` when the Pi has no default route.                                                                                                       |
+| `hostname`          | string \| null | The Pi's hostname. `null` when unreadable.                                                                                                                                            |
+| `version`           | string         | The hub release deployed on the Pi: `git describe --tags --always --dirty` of the checkout `bin/deploy.sh` ran from, or `dev` when none was stamped.                                  |
+| `dashboard_version` | string \| null | The dashboard (the kiosk's app) deployed on the Pi: the `ghcr.io/renewvan/dashboard` image tag in the `docker-compose.yml` `bin/deploy.sh` deployed, or `null` when none was stamped. |
 
 `ip` is the address the Pi uses to reach the network, found by asking the kernel which local address it would send from (a UDP socket is connected to a reserved test address; nothing is transmitted). That skips the Docker bridges and the Tailscale address, which are not where a phone or laptop on the van's network reaches the Pi. The Tailscale address is published separately on `renewvan/tailscale/status`.
 
 `version` is never read from a file you edit. `bin/deploy.sh` writes it to `/opt/renewvan/plugins/hub/VERSION` after syncing the plugin, because the Pi has no `.git`. A tagged clean checkout reads `v0.4.0`; commits past a tag read `v0.4.0-3-g6a77a25`; an untagged tree reads a bare commit hash; uncommitted changes append `-dirty`. A Pi deployed before this existed, or a plugin run from a checkout, publishes `dev`. Same convention as a Driver's `version` (`docs/authoring-a-driver.md`).
+
+`dashboard_version` is stamped the same way, to `/opt/renewvan/plugins/hub/DASHBOARD_VERSION`: `bin/deploy.sh` reads the dashboard image tag from the `docker-compose.yml` it deploys (`v0.38.0`). The kiosk's own dashboard knows its build, but nothing else on the bus does, so this is how a phone shows which dashboard the van runs. A Pi deployed before this existed, a plugin run from a checkout, or a compose file with no tagged dashboard image publishes `null`.
 
 Published every 30 seconds, so a broker restart that lost retained state heals within one poll.
 
