@@ -18,6 +18,8 @@ Publishes the Pi's own local-network address and the hub's and dashboard's versi
 | `renewvan/hub/relay-order`          | yes      | plugin → bus    |
 | `renewvan/hub/relay-order/set`      | no       | client → plugin |
 | `renewvan/hub/fleet`                | yes      | plugin → bus    |
+| `renewvan/hub/van`                  | yes      | plugin → bus    |
+| `renewvan/hub/van/set`              | no       | client → plugin |
 | `renewvan/hub/winter-mode`          | yes      | plugin → bus    |
 | `renewvan/hub/winter-mode/set`      | no       | client → plugin |
 | `renewvan/<driver>/winter-mode/set` | no       | plugin → board  |
@@ -169,6 +171,28 @@ A client replaces the whole array by publishing the same payload, unretained, to
 - **Shape only.** A relay missing from the array sorts after the listed ones; an id that is not on the bus is ignored by a consumer. A command that is not a JSON array of valid, distinct ids (or has more than 512) is ignored and logged; an unwritable file means the command is not applied.
 - One array for every card: a card orders its own relays by their position in it, so moving a relay inside one card never disturbs another.
 
+### `renewvan/hub/van`
+
+The van's details the owner types in Settings › My Van: name, brand, model, kms, plate and its colour on the map. Shared, so the kiosk, every phone and every laptop show the same van ([ADR 0036](../../docs/adr/0036-van-details-are-a-shared-hub-setting.md)).
+
+**Payload** (JSON object, `schema/hub-van-details.schema.json`): the filled-in details, each text of 1 to 64 characters with no leading or trailing whitespace, and `color` a `#rrggbb`; a detail that is absent is not filled in. Default `{}`.
+
+```json
+{
+  "name": "Bluey",
+  "brand": "Volkswagen",
+  "model": "Crafter",
+  "kms": "120 000 km",
+  "plate": "1234 ABC",
+  "color": "#ef4444"
+}
+```
+
+A client changes one detail by publishing `{"field": "name", "value": "Bluey"}` (or `"value": null` to clear it), unretained, to `renewvan/hub/van/set` (`schema/hub-van-detail-set.schema.json`); the plugin persists the details and republishes them retained.
+
+- **Persisted on the Pi** in `/var/lib/renewvan-hub/van.json` (override with `VAN_PATH`), replaced atomically; **published on every (re)connect**, retained.
+- **Shape only.** Nothing computes with the text: `kms` is kept as typed. A command for an unknown field, or one whose result breaks the schema (too long, padded, an empty string, a colour that is not `#rrggbb`), is ignored and logged; an unwritable file means the command is not applied. A bad detail in the persisted file is dropped on its own.
+
 ### Winter mode
 
 Start winter mode (`renewvan/hub/winter-mode/set`, `true` only) shuts the hub down cleanly, then the
@@ -207,6 +231,7 @@ Override defaults in `/etc/renewvan/hub.env` (seeded on first deploy):
 # RELAY_GROUPS_PATH=/var/lib/renewvan-hub/relay-groups.json
 # RELAY_GROUP_LIST_PATH=/var/lib/renewvan-hub/relay-group-list.json
 # RELAY_ORDER_PATH=/var/lib/renewvan-hub/relay-order.json
+# VAN_PATH=/var/lib/renewvan-hub/van.json
 ```
 
 Restart the service after changes: `sudo systemctl restart renewvan-hub`

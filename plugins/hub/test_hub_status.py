@@ -267,6 +267,7 @@ class SettingsWiringTests(_Settings):
                     "relay-groups",
                     "relay-group-list",
                     "relay-order",
+                    "van",
                 )
             ],
         )
@@ -284,6 +285,7 @@ class SettingsWiringTests(_Settings):
                 "/var/lib/renewvan-hub/relay-groups.json",
                 "/var/lib/renewvan-hub/relay-group-list.json",
                 "/var/lib/renewvan-hub/relay-order.json",
+                "/var/lib/renewvan-hub/van.json",
             ],
         )
 
@@ -320,6 +322,7 @@ class SettingsWiringTests(_Settings):
             hub_status.RELAY_GROUPS: {"id": "relay-x8-01", "group": "Lights"},
             hub_status.RELAY_GROUP_LIST: ["Lights"],
             hub_status.RELAY_ORDER: ["a"],
+            hub_status.VAN: {"field": "name", "value": "Bluey"},
         }
         for setting, payload in commands.items():
             with self.subTest(setting=setting.name):
@@ -607,6 +610,57 @@ class RelayGroupListTests(_Settings):
             with self.subTest(bad=bad):
                 self.store(self.setting, bad)
                 self.assertEqual(self.setting.load(), hub_status.DEFAULT_RELAY_GROUP_LIST)
+
+
+class VanTests(_Settings):
+    setting = hub_status.VAN
+
+    def test_default_is_nothing_filled_in(self):
+        hub_status.on_connect(self.client, None, {}, 0)
+        self.assertEqual(self.state(self.setting), {})
+
+    def test_a_command_sets_one_detail_and_keeps_the_others(self):
+        self.send(self.setting, {"field": "name", "value": "Bluey"})
+        self.send(self.setting, {"field": "color", "value": "#ef4444"})
+        self.assertEqual(self.state(self.setting), {"name": "Bluey", "color": "#ef4444"})
+        self.assertEqual(
+            json.loads(self.setting.path.read_text()), {"name": "Bluey", "color": "#ef4444"}
+        )
+
+    def test_null_clears_a_detail(self):
+        self.send(self.setting, {"field": "name", "value": "Bluey"})
+        self.send(self.setting, {"field": "plate", "value": "1234 ABC"})
+        self.send(self.setting, {"field": "name", "value": None})
+        self.assertEqual(self.state(self.setting), {"plate": "1234 ABC"})
+
+    def test_invalid_commands_are_ignored_and_change_nothing(self):
+        self.send(self.setting, {"field": "name", "value": "Bluey"})
+        invalid = [
+            b"",
+            b"not json",
+            b"\xff\xfe",
+            b'"Bluey"',
+            {"field": "owner", "value": "Ana"},
+            {"field": "name"},
+            {"field": "name", "value": ""},
+            {"field": "name", "value": " Bluey"},
+            {"field": "name", "value": "x" * 65},
+            {"field": "name", "value": 3},
+            {"field": "color", "value": "#fff"},
+            {"field": "color", "value": "red"},
+            {"field": "name", "value": "Bluey", "by": "phone"},
+        ]
+        self.assert_ignored(self.setting, invalid, {"name": "Bluey"})
+
+    def test_a_bad_persisted_detail_is_dropped_on_its_own(self):
+        self.store(self.setting, b'{"name": "Bluey", "color": "#fff", "kms": 3}')
+        self.assertEqual(self.setting.load(), {"name": "Bluey"})
+
+    def test_unreadable_persisted_details_fall_back_to_none(self):
+        for bad in (b"", b"not json", b'"x"', b"[]", b"\xff\xfe"):
+            with self.subTest(bad=bad):
+                self.store(self.setting, bad)
+                self.assertEqual(self.setting.load(), {})
 
 
 class RelayOrderTests(_Settings):

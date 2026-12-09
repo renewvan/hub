@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://renewvan.dev/schema/hub-van-detail-set.schema.json",
+  "title": "hub-van-detail-set",
+  "description": "Command payload for the shared van details: sent unretained by a client to renewvan/hub/van/set. 'field' names one detail and 'value' is its new text, or null to clear it. The hub plugin applies it to the persisted details, checks the result against hub-van-details.schema.json (so a value too long, padded with whitespace, or a colour that is not '#rrggbb' is refused whole), persists it on the Pi and republishes all the details retained on renewvan/hub/van; a client never writes the state topic.",
+  "type": "object",
+  "properties": {
+    "field": {
+      "type": "string",
+      "pattern": "^(name|brand|model|kms|plate|color)$",
+      "description": "The detail to change."
+    },
+    "value": {
+      "type": ["string", "null"],
+      "description": "Its new value, or null to clear it."
+    }
+  },
+  "required": ["field", "value"],
+  "additionalProperties": false
+}

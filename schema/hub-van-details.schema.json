@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://renewvan.dev/schema/hub-van-details.schema.json",
+  "title": "hub-van-details",
+  "description": "The van's details the owner types in Settings, shared by every client (the kiosk, every phone and laptop): free text describing the vehicle itself, not a Driver and not a reading. Published retained by the hub plugin to renewvan/hub/van, restored from the value it persisted on the Pi and published on every (re)connect, default {} (nothing filled in). A client changes one field by sending a hub-van-detail-set command, unretained, to renewvan/hub/van/set; a client never writes the state topic. A field that is absent is not filled in. Nothing computes with the text: 'kms' is kept as typed, with the owner's own separators or unit.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "The van's name, e.g. 'Bluey'."
+    },
+    "brand": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "The maker, e.g. 'Volkswagen'."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "The model, e.g. 'Crafter'."
+    },
+    "kms": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "The odometer as the owner typed it, e.g. '120 000 km'."
+    },
+    "plate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^\\S(.*\\S)?$",
+      "description": "The registration plate."
+    },
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "description": "The van's colour on the map, '#rrggbb'. Absent: each client's own default (the theme accent)."
+    }
+  }
+}
