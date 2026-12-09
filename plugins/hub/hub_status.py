@@ -77,6 +77,18 @@ relay ids (ADR 0028):
 Default []. A relay missing from the array sorts after the listed ones. The plugin does not know
 which relays exist, so it only checks the shape of the array.
 
+Van: the van's details the owner types in Settings (name, brand, model, kms, plate, map colour),
+shared by every client (ADR 0036):
+
+  renewvan/hub/van       (retained)      state, JSON object of the filled-in details
+                                         (schema/hub-van-details.schema.json)
+  renewvan/hub/van/set   (not retained)  command {"field": "name", "value": "Bluey" | null}
+                                         (schema/hub-van-detail-set.schema.json)
+
+Default {}. A command sets one detail, or clears it with null; the result is checked against the
+state schema, so a value too long, padded with whitespace or a colour that is not #rrggbb is
+refused whole.
+
 Winter mode: Start winter mode shuts the hub down cleanly once the Hub power board has confirmed it
 will cut the power (ADR 0033). See winter_mode.py for its topics, refusals and order.
 
@@ -98,6 +110,7 @@ Configuration via environment (or /etc/renewvan/hub.env):
   RELAY_GROUPS_PATH      default: /var/lib/renewvan-hub/relay-groups.json
   RELAY_GROUP_LIST_PATH  default: /var/lib/renewvan-hub/relay-group-list.json
   RELAY_ORDER_PATH       default: /var/lib/renewvan-hub/relay-order.json
+  VAN_PATH               default: /var/lib/renewvan-hub/van.json
   HUB_SCHEMA_DIR         default: schema/ beside this script (bin/deploy.sh ships the
                          hub-*.schema.json files there), else the repo's schema/
 
@@ -151,8 +164,15 @@ RELAY_GROUP_LIST = SharedSetting(
     "relay-group-list", read_schema("hub-relay-group-list"), DEFAULT_RELAY_GROUP_LIST
 )
 RELAY_ORDER = SharedSetting("relay-order", read_schema("hub-relay-order"), [])
+VAN = SharedSetting(
+    "van",
+    read_schema("hub-van-details"),
+    {},
+    command_schema=read_schema("hub-van-detail-set"),
+    merge=set_entry("field", "value"),
+)
 
-SETTINGS = (PRIMARY_BATTERY, ICONS, RELAY_GROUPS, RELAY_GROUP_LIST, RELAY_ORDER)
+SETTINGS = (PRIMARY_BATTERY, ICONS, RELAY_GROUPS, RELAY_GROUP_LIST, RELAY_ORDER, VAN)
 _BY_SET_TOPIC = {setting.set_topic: setting for setting in SETTINGS}
 
 WINTER_MODE = WinterMode()

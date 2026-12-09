@@ -318,6 +318,8 @@ class AgreesWithTheSchemaTests(unittest.TestCase):
         "hub-relay-group-set",
         "hub-relay-group-list",
         "hub-relay-order",
+        "hub-van-details",
+        "hub-van-detail-set",
     )
 
     def test_every_setting_schema_compiles_and_agrees_with_jsonschema(self):
