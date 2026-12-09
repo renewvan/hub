@@ -6,7 +6,8 @@ Publishes the Pi's own local-network address retained to renewvan/hub/status,
 so the dashboard can show the hub's IP without a router Driver being installed.
 
 Topic:   renewvan/hub/status  (retained)
-Payload: {"ip": str|null, "hostname": str|null, "version": str}   (schema/hub-status.schema.json)
+Payload: {"ip": str|null, "hostname": str|null, "version": str, "dashboard_version": str|null}
+         (schema/hub-status.schema.json)
 
 `ip` is the source address of the Pi's default route: the address it uses to
 reach the LAN/internet. That excludes the Docker bridges and the Tailscale
@@ -15,6 +16,11 @@ address, which are not where a phone or laptop on the van's network reaches it.
 `version` is the hub release the Pi was deployed from: bin/deploy.sh writes the
 deploying checkout's `git describe --tags --always --dirty` to a VERSION file
 beside this script. With no stamp the literal "dev" is published, never empty.
+
+`dashboard_version` is the dashboard (the kiosk's app) the Pi runs: bin/deploy.sh writes
+the dashboard image tag of the docker-compose.yml it deployed to a DASHBOARD_VERSION file
+beside this script, so a phone can show it under Settings > General > Firmware. With no
+stamp it is null: the hub cannot tell which dashboard runs.
 
 Primary battery: the one battery instance every client treats as the headline
 battery. This plugin owns the setting (it is shared, so no client may keep its own):
@@ -160,6 +166,7 @@ FLEET = Fleet()
 
 # Written by bin/deploy.sh after it syncs this directory; absent on a checkout.
 VERSION_FILE = Path(__file__).resolve().parent / "VERSION"
+DASHBOARD_VERSION_FILE = Path(__file__).resolve().parent / "DASHBOARD_VERSION"
 
 
 def hub_version() -> str:
@@ -168,6 +175,14 @@ def hub_version() -> str:
         return VERSION_FILE.read_text().strip() or "dev"
     except OSError:
         return "dev"
+
+
+def dashboard_version() -> str | None:
+    """The stamped dashboard image tag, or None when no stamp exists or it is blank."""
+    try:
+        return DASHBOARD_VERSION_FILE.read_text().strip() or None
+    except OSError:
+        return None
 
 
 # A routable address that is never contacted: connecting a UDP socket only asks
@@ -199,6 +214,7 @@ def hub_status() -> dict:
         "ip": default_route_ip(),
         "hostname": socket.gethostname() or None,
         "version": hub_version(),
+        "dashboard_version": dashboard_version(),
     }
 
 

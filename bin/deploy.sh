@@ -64,6 +64,16 @@ ssh "${HOST}" "sudo chown -R root:root /opt/renewvan/plugins /opt/renewvan/venvs
 HUB_VERSION="$(git describe --tags --always --dirty 2>/dev/null || echo dev)"
 echo "==> Stamping hub version ${HUB_VERSION}"
 ssh "${HOST}" "printf '%s\n' '${HUB_VERSION}' | sudo tee /opt/renewvan/plugins/hub/VERSION >/dev/null"
+# Likewise the dashboard's: the image tag of the compose file this deploy starts, so renewvan-hub
+# publishes it beside the hub's and a phone can show which dashboard the kiosk runs. No tag found
+# (an image pinned some other way) leaves no stamp, which the plugin publishes as null.
+DASHBOARD_VERSION="$(sed -nE 's|^[[:space:]]*image:[[:space:]]*ghcr\.io/renewvan/dashboard:([^[:space:]@]+).*|\1|p' docker-compose.yml | head -n1)"
+if [[ -n "${DASHBOARD_VERSION}" ]]; then
+  echo "==> Stamping dashboard version ${DASHBOARD_VERSION}"
+  ssh "${HOST}" "printf '%s\n' '${DASHBOARD_VERSION}' | sudo tee /opt/renewvan/plugins/hub/DASHBOARD_VERSION >/dev/null"
+else
+  echo "WARNING: no ghcr.io/renewvan/dashboard image tag in docker-compose.yml; dashboard version not stamped." >&2
+fi
 
 echo "==> Ensuring remote config"
 ssh "${HOST}" bash -s <<REMOTE
