@@ -44,7 +44,7 @@ load_broker_clients || return 1
 # Board accounts (ADR 0027, hub#162): one account per ESP32 board, named by its Driver key esp32-<name>.
 # The boards are the space-separated <name>s in BROKER_ESP32_BOARDS in .env (the same name chosen when the
 # board is flashed); each gets MQTT_ESP32_<NAME>_PASSWORD, and the account may write only
-# renewvan/esp32-<name>/# plus the relay topics listed in client_writes.
+# renewvan/driver/esp32-<name>/# plus the relay topics listed in client_writes.
 BOARD_NAME_RE='^[a-z][a-z0-9]*(-[a-z0-9]+)*$' # the Driver slug (schema/relay.schema.json definitions/id)
 
 # The checked board list, one <name> per line. Fails closed: when any entry is bad (not a slug, repeated) it

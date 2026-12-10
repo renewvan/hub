@@ -29,7 +29,7 @@ esac
 exit 0
 """
 
-SET_PROBE = "renewvan/relay/zz-check-probe/set"
+SET_PROBE = "renewvan/entity/relay/zz-check-probe/set"
 DEMO_TOGGLE = "renewvan/demo/enabled/set"
 
 
@@ -122,32 +122,38 @@ class CheckBrokerAuthTest(unittest.TestCase):
     def board_env(self):
         self.envfile.write_text(self.envfile.read_text() + "BROKER_ESP32_BOARDS=front rear\n")
         self.allowed += [
-            "esp32-front|renewvan/esp32-front/zz-check-probe",
-            "esp32-rear|renewvan/esp32-rear/zz-check-probe",
+            "esp32-front|renewvan/driver/esp32-front/zz-check-probe",
+            "esp32-rear|renewvan/driver/esp32-rear/zz-check-probe",
         ]
 
     def test_each_board_writes_its_own_driver_topics_and_not_the_others(self):
         self.board_env()
         r = self.run_check()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("ok    esp32-front can write renewvan/esp32-front/zz-check-probe", r.stdout)
-        self.assertIn("ok    esp32-front cannot write renewvan/esp32-rear/zz-check-probe", r.stdout)
-        self.assertIn("ok    esp32-rear cannot write renewvan/esp32-front/zz-check-probe", r.stdout)
+        self.assertIn(
+            "ok    esp32-front can write renewvan/driver/esp32-front/zz-check-probe", r.stdout
+        )
+        self.assertIn(
+            "ok    esp32-front cannot write renewvan/driver/esp32-rear/zz-check-probe", r.stdout
+        )
+        self.assertIn(
+            "ok    esp32-rear cannot write renewvan/driver/esp32-front/zz-check-probe", r.stdout
+        )
 
     def test_a_board_writing_another_boards_driver_topics_fails(self):
         self.board_env()
-        self.allowed.append("esp32-front|renewvan/esp32-rear/zz-check-probe")
+        self.allowed.append("esp32-front|renewvan/driver/esp32-rear/zz-check-probe")
         r = self.run_check()
         self.assertEqual(r.returncode, 1)
-        self.assertIn("esp32-front CAN write renewvan/esp32-rear/zz-check-probe", r.stderr)
+        self.assertIn("esp32-front CAN write renewvan/driver/esp32-rear/zz-check-probe", r.stderr)
 
     def test_a_board_unable_to_write_its_own_topics_fails(self):
         self.board_env()
-        self.allowed.remove("esp32-rear|renewvan/esp32-rear/zz-check-probe")
+        self.allowed.remove("esp32-rear|renewvan/driver/esp32-rear/zz-check-probe")
         r = self.run_check()
         self.assertEqual(r.returncode, 1)
         self.assertIn(
-            "esp32-rear cannot write renewvan/esp32-rear/zz-check-probe (it must)", r.stderr
+            "esp32-rear cannot write renewvan/driver/esp32-rear/zz-check-probe (it must)", r.stderr
         )
 
     def test_stage3_fails_on_an_anonymous_client_unless_allowed(self):

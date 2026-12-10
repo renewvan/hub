@@ -22,19 +22,19 @@ def info_payload(**overrides):
 
 
 RETAINED = {
-    "renewvan/venus/info": info_payload(),
-    "renewvan/venus/health": "offline",
-    "renewvan/venus/winter-mode": "false",
-    "renewvan/battery/house/driver": '"venus"',
-    "renewvan/battery/house/soc_pct": "81",
-    "renewvan/battery/house/name": '"House"',
-    "renewvan/solar/roof/driver": '"venus"',
-    "renewvan/solar/roof/power_w": "120",
-    "renewvan/battery/starter/driver": '"vedirect"',
-    "renewvan/battery/starter/voltage_v": "12.6",
+    "renewvan/driver/venus/info": info_payload(),
+    "renewvan/driver/venus/health": "offline",
+    "renewvan/driver/venus/winter-mode": "false",
+    "renewvan/entity/battery/house/driver": '"venus"',
+    "renewvan/entity/battery/house/soc_pct": "81",
+    "renewvan/entity/battery/house/name": '"House"',
+    "renewvan/entity/solar/roof/driver": '"venus"',
+    "renewvan/entity/solar/roof/power_w": "120",
+    "renewvan/entity/battery/starter/driver": '"vedirect"',
+    "renewvan/entity/battery/starter/voltage_v": "12.6",
     "renewvan/hub/status": '{"ip":"192.168.1.2","hostname":"van","version":"v1"}',
-    "renewvan/tank/fresh/level_pct": "55",  # no driver topic: unattributed
-    "renewvan/relay/front-01/driver": '"esp32-front"',
+    "renewvan/entity/tank/fresh/level_pct": "55",  # no driver topic: unattributed
+    "renewvan/entity/relay/front-01/driver": '"esp32-front"',
 }
 
 
@@ -48,15 +48,31 @@ class ValidateKeyTest(unittest.TestCase):
             self.assertTrue(remove_driver.validate_key(key), key)
 
 
+class DiscoveryFiltersTest(unittest.TestCase):
+    def test_the_driver_subtree_and_every_entity_driver_property(self):
+        self.assertEqual(
+            remove_driver.discovery_filters("venus"),
+            ["renewvan/driver/venus/#", "renewvan/entity/+/+/driver"],
+        )
+
+
 class NamespaceTopicsTest(unittest.TestCase):
     def test_picks_info_health_and_winter_mode(self):
         self.assertEqual(
             remove_driver.namespace_topics("venus", RETAINED),
-            ["renewvan/venus/health", "renewvan/venus/info", "renewvan/venus/winter-mode"],
+            [
+                "renewvan/driver/venus/health",
+                "renewvan/driver/venus/info",
+                "renewvan/driver/venus/winter-mode",
+            ],
         )
 
-    def test_ignores_longer_keys_and_hub(self):
-        topics = {"renewvan/venus-extra/info": "{}", "renewvan/hub/status": "{}"}
+    def test_ignores_longer_keys_hub_and_entities(self):
+        topics = {
+            "renewvan/driver/venus-extra/info": "{}",
+            "renewvan/hub/status": "{}",
+            "renewvan/entity/venus/x/driver": '"venus"',
+        }
         self.assertEqual(remove_driver.namespace_topics("venus", topics), [])
 
 
@@ -69,14 +85,14 @@ class AttributedInstancesTest(unittest.TestCase):
 
     def test_other_drivers_and_junk_are_ignored(self):
         topics = {
-            "renewvan/battery/starter/driver": '"vedirect"',
-            "renewvan/gps/main/driver": "not json",
-            "renewvan/tilt/van/driver": '{"x": 1}',
+            "renewvan/entity/battery/starter/driver": '"vedirect"',
+            "renewvan/entity/gps/main/driver": "not json",
+            "renewvan/entity/tilt/van/driver": '{"x": 1}',
         }
         self.assertEqual(remove_driver.attributed_instances("venus", topics), set())
 
     def test_demo_namespace_does_not_match(self):
-        topics = {"renewvan/demo/battery/house/driver": '"venus"'}
+        topics = {"renewvan/demo/entity/battery/house/driver": '"venus"'}
         self.assertEqual(remove_driver.attributed_instances("venus", topics), set())
 
 
@@ -85,9 +101,9 @@ class InstanceTopicsTest(unittest.TestCase):
         self.assertEqual(
             remove_driver.instance_topics("battery", "house", RETAINED),
             [
-                "renewvan/battery/house/driver",
-                "renewvan/battery/house/name",
-                "renewvan/battery/house/soc_pct",
+                "renewvan/entity/battery/house/driver",
+                "renewvan/entity/battery/house/name",
+                "renewvan/entity/battery/house/soc_pct",
             ],
         )
 
@@ -97,14 +113,34 @@ class TopicsToClearTest(unittest.TestCase):
         self.assertEqual(
             remove_driver.topics_to_clear("venus", RETAINED),
             [
-                "renewvan/battery/house/driver",
-                "renewvan/battery/house/name",
-                "renewvan/battery/house/soc_pct",
-                "renewvan/solar/roof/driver",
-                "renewvan/solar/roof/power_w",
-                "renewvan/venus/health",
-                "renewvan/venus/info",
-                "renewvan/venus/winter-mode",
+                "renewvan/driver/venus/health",
+                "renewvan/driver/venus/info",
+                "renewvan/driver/venus/winter-mode",
+                "renewvan/entity/battery/house/driver",
+                "renewvan/entity/battery/house/name",
+                "renewvan/entity/battery/house/soc_pct",
+                "renewvan/entity/solar/roof/driver",
+                "renewvan/entity/solar/roof/power_w",
+            ],
+        )
+
+    def test_a_driver_named_like_an_entity_clears_only_its_attributed_instances(self):
+        # ADR 0039: a Driver key may equal an entity name; the entity is not its namespace.
+        topics = {
+            "renewvan/driver/tank/info": info_payload(driver="tank", publishes=["tank"]),
+            "renewvan/driver/tank/health": "offline",
+            "renewvan/entity/tank/fresh/driver": '"tank"',
+            "renewvan/entity/tank/fresh/level_pct": "55",
+            "renewvan/entity/tank/grey/driver": '"esp32-front"',
+            "renewvan/entity/tank/grey/level_pct": "10",
+        }
+        self.assertEqual(
+            remove_driver.topics_to_clear("tank", topics),
+            [
+                "renewvan/driver/tank/health",
+                "renewvan/driver/tank/info",
+                "renewvan/entity/tank/fresh/driver",
+                "renewvan/entity/tank/fresh/level_pct",
             ],
         )
 
@@ -114,7 +150,7 @@ class TopicsToClearTest(unittest.TestCase):
 
 class UnattributedInstancesTest(unittest.TestCase):
     def test_instances_of_a_published_type_with_no_driver_topic(self):
-        publishes = json.loads(RETAINED["renewvan/venus/info"])["publishes"] + ["tank"]
+        publishes = json.loads(RETAINED["renewvan/driver/venus/info"])["publishes"] + ["tank"]
         self.assertEqual(
             remove_driver.unattributed_instances(publishes, RETAINED),
             [("tank", "fresh")],
@@ -129,20 +165,20 @@ class GuardsTest(unittest.TestCase):
     def test_is_online(self):
         self.assertFalse(remove_driver.is_online("venus", RETAINED))
         self.assertTrue(
-            remove_driver.is_online("venus", {**RETAINED, "renewvan/venus/health": "online"})
+            remove_driver.is_online("venus", {**RETAINED, "renewvan/driver/venus/health": "online"})
         )
         self.assertFalse(remove_driver.is_online("wattcycle", RETAINED))
 
     def test_is_online_tolerates_quoted_payload(self):
-        topics = {"renewvan/venus/health": '"online"'}
+        topics = {"renewvan/driver/venus/health": '"online"'}
         self.assertTrue(remove_driver.is_online("venus", topics))
 
     def test_has_hub_power(self):
         info = info_payload(driver="esp32-front", hub_power="front-01")
-        topics = {"renewvan/esp32-front/info": info}
+        topics = {"renewvan/driver/esp32-front/info": info}
         self.assertTrue(remove_driver.has_hub_power("esp32-front", topics))
         self.assertFalse(remove_driver.has_hub_power("venus", RETAINED))
-        junk = {"renewvan/wattcycle/info": "junk"}
+        junk = {"renewvan/driver/wattcycle/info": "junk"}
         self.assertFalse(remove_driver.has_hub_power("wattcycle", junk))
 
 
@@ -152,7 +188,9 @@ class PublishesTest(unittest.TestCase):
 
     def test_no_info_or_junk_info_gives_no_types(self):
         self.assertEqual(remove_driver.publishes("wattcycle", RETAINED), [])
-        self.assertEqual(remove_driver.publishes("venus", {"renewvan/venus/info": "junk"}), [])
+        self.assertEqual(
+            remove_driver.publishes("venus", {"renewvan/driver/venus/info": "junk"}), []
+        )
 
 
 class DeployShipsTheToolTest(unittest.TestCase):

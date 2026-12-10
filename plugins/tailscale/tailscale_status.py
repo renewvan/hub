@@ -3,9 +3,9 @@
 renewvan Tailscale status plugin.
 
 Polls `tailscale status --json` every POLL_INTERVAL seconds and publishes
-the result retained to renewvan/tailscale/status.
+the result retained to renewvan/hub/tailscale/status.
 
-Topic:   renewvan/tailscale/status  (retained)
+Topic:   renewvan/hub/tailscale/status  (retained)
 Payload: {"enabled": bool, "connected": bool, "ip": str|null,
           "hostname": str|null, "peers": int}
 
@@ -35,7 +35,7 @@ MQTT_USERNAME = os.environ.get("MQTT_USERNAME", "")
 MQTT_PASSWORD = os.environ.get("MQTT_PASSWORD", "")
 POLL_INTERVAL = int(os.environ.get("POLL_INTERVAL", "30"))
 
-TOPIC_STATUS = "renewvan/tailscale/status"
+TOPIC_STATUS = "renewvan/hub/tailscale/status"
 
 DISABLED_PAYLOAD = {
     "enabled": False,

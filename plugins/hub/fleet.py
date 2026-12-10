@@ -7,20 +7,19 @@ retained info, maintained by the hub plugin, so a consumer settles once it has s
 every Driver the fleet names (with a timeout as the fallback). `contract` is the bus contract
 version: an old consumer that sees a higher number than it was built for knows it is behind.
 
-  renewvan/hub/fleet  (retained)  {"contract": 1, "drivers": ["tank", "venus", ...]}
+  renewvan/hub/fleet  (retained)  {"contract": 2, "drivers": ["tank", "venus", ...]}
                                   (schema/hub-fleet.schema.json)
 
-The hub plugin subscribes to `renewvan/+/info` and rebuilds the set on every connect: retained
-replay delivers every current info, and a Driver removed while the plugin was away (its info
-cleared by bin/remove_driver.py) is simply absent. A live empty payload — the removal signal —
+The hub plugin subscribes to `renewvan/driver/+/info` and rebuilds the set on every connect:
+retained replay delivers every current info, and a Driver removed while the plugin was away (its
+info cleared by bin/remove_driver.py) is simply absent. A live empty payload — the removal signal —
 drops the Driver at once. The first publish waits until the replay has been collected: publishing
 the just-reset set at connect time would overwrite a good retained fleet with an empty one in the
 replay window, and a consumer connecting then would settle on "no Drivers installed" — the exact
 false answer this topic exists to kill. The Demo namespace is out of scope by construction: demo
-Driver infos sit one segment deeper (`renewvan/demo/<driver>/info`), and the reserved keys are
-refused.
+Driver infos sit under `renewvan/demo/driver/<driver>/info`, and the reserved keys are refused.
 
-See docs/adr/0035-driver-removal-and-the-fleet-topic.md.
+See docs/adr/0035-driver-removal-and-the-fleet-topic.md and docs/adr/0039-topic-kinds.md.
 """
 
 import json
@@ -31,20 +30,20 @@ import threading
 log = logging.getLogger(__name__)
 
 TOPIC = "renewvan/hub/fleet"
-SUBSCRIPTION = "renewvan/+/info"
+SUBSCRIPTION = "renewvan/driver/+/info"
 
 # The bus contract version: the entity schemas, the Driver info/health conventions and the hub
 # topics, versioned as one. Bump when the contract changes in a way a consumer must know about.
-CONTRACT = 1
+CONTRACT = 2
 
 # How long after a connect the retained replay is given before the first publish. A broker replay
 # is local and fast; two seconds is generous, and a slower replay only delays the first publish.
 SETTLE_S = 2.0
 
-_INFO_RE = re.compile(r"^renewvan/([a-z][a-z0-9]*(-[a-z0-9]+)*)/info$")
+_INFO_RE = re.compile(r"^renewvan/driver/([a-z][a-z0-9]*(-[a-z0-9]+)*)/info$")
 
-# Never Drivers: renewvan/demo/# is the Demo namespace (ADR 0010) and renewvan/hub/# is the hub
-# plugin's own namespace. Both match the subscription shape, so refuse them here.
+# Reserved Driver keys (ADR 0039): `demo` is the simulator's name and `hub` the hub's, never a
+# Driver's, so a stray renewvan/driver/{demo,hub}/info stays out of the fleet.
 _RESERVED = {"demo", "hub"}
 
 

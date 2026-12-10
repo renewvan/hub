@@ -230,6 +230,8 @@ Copy `.env.example` to `.env`. The installer does this for you. `.env.example` d
 
 To upgrade, edit the `image:` tag in `docker-compose.yml` and run `bin/deploy.sh`. To roll back, restore the previous tag and run it again.
 
+**Once, after the topic-kinds cutover** ([ADR 0039](adr/0039-topic-kinds.md)): when the hub is deployed, every pinned image bumped, every ESP32 board reflashed and the router's Data-to-Server topic reconfigured, clear the retained topics left from the old layout. On the Pi, `python3 /opt/renewvan/hub/bin/clear_old_topics.py -- <mosquitto args>` lists them; add `--yes` to clear them. Like `bin/remove_driver.py` (which removes one uninstalled Driver, see [Authoring a Driver](authoring-a-driver.md)), it checks afterwards that nothing is left.
+
 ## Offline map
 
 The dashboard's Map page draws one offline file, the **Basemap**. A fresh install has none, so the Map page shows its "no map" state.

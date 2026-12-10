@@ -312,6 +312,16 @@ class SettingsWiringTests(_Settings):
             hub_status.on_message(self.client, None, _msg(winter_mode.SET_TOPIC, True))
         message.assert_called_once()
 
+    def test_a_driver_info_reaches_both_the_fleet_and_winter_mode(self):
+        wm = winter_mode.WinterMode()
+        with (
+            mock.patch.object(hub_status, "WINTER_MODE", wm),
+            mock.patch.object(hub_status, "FLEET", fleet.Fleet()),
+        ):
+            info = {"driver": "esp32-front", "hub_power": "front-01"}
+            hub_status.on_message(self.client, None, _msg("renewvan/driver/esp32-front/info", info))
+        self.assertEqual(wm._hub_power, {"esp32-front": "front-01"})
+
     def test_failed_connect_publishes_and_subscribes_nothing(self):
         hub_status.on_connect(self.client, None, {}, 5)
         self.assertEqual(self.client.subscribed, [])
@@ -362,7 +372,11 @@ class SettingsWiringTests(_Settings):
             ],
         )
         self.assertEqual(
-            [t for t in writes["command"] if t.startswith("renewvan/hub/")],
+            [
+                t
+                for t in writes["command"]
+                if t.startswith("renewvan/hub/") and not t.startswith("renewvan/hub/kiosk/")
+            ],
             [*(s.set_topic for s in hub_status.SETTINGS), winter_mode.SET_TOPIC],
         )
         # Only the hub plugin may tell a board to cut Hub power (ADR 0033).

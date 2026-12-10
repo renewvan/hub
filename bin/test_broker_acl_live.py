@@ -23,6 +23,8 @@ PASSWORDS = {
     "autoterm": "pw-autoterm",
     "command": "pw-command",
     "reader": "pw-reader",
+    "hub": "pw-hub",
+    "tank": "pw-tank",
 }
 
 
@@ -154,7 +156,7 @@ class BoardAclLiveTest(unittest.TestCase):
 
     def test_two_boards_connect_with_their_own_credentials(self):
         for user in ("esp32-front", "esp32-rear"):
-            self.assertTrue(self.delivered(user, f"renewvan/{user}/health", "online"), user)
+            self.assertTrue(self.delivered(user, f"renewvan/driver/{user}/health", "online"), user)
 
     def test_a_board_cannot_use_another_boards_password(self):
         r = subprocess.run(
@@ -169,7 +171,7 @@ class BoardAclLiveTest(unittest.TestCase):
                 "-P",
                 PASSWORDS["esp32-rear"],
                 "-t",
-                "renewvan/esp32-front/health",
+                "renewvan/driver/esp32-front/health",
                 "-m",
                 "x",
             ],
@@ -179,33 +181,59 @@ class BoardAclLiveTest(unittest.TestCase):
 
     def test_a_board_cannot_publish_to_another_boards_driver_topics(self):
         for topic in ("health", "info", "anything/deeper"):
-            self.assertFalse(self.delivered("esp32-front", f"renewvan/esp32-rear/{topic}"), topic)
-            self.assertFalse(self.delivered("esp32-rear", f"renewvan/esp32-front/{topic}"), topic)
+            self.assertFalse(
+                self.delivered("esp32-front", f"renewvan/driver/esp32-rear/{topic}"), topic
+            )
+            self.assertFalse(
+                self.delivered("esp32-rear", f"renewvan/driver/esp32-front/{topic}"), topic
+            )
 
     def test_a_board_cannot_publish_to_the_retired_family_namespace(self):
-        self.assertFalse(self.delivered("esp32-front", "renewvan/esp32/health"))
+        self.assertFalse(self.delivered("esp32-front", "renewvan/driver/esp32/health"))
 
     def test_a_board_cannot_switch_a_relay(self):
-        self.assertFalse(self.delivered("esp32-front", "renewvan/relay/front-01/set", "true"))
+        self.assertFalse(
+            self.delivered("esp32-front", "renewvan/entity/relay/front-01/set", "true")
+        )
 
     def test_a_board_publishes_relay_state_for_its_own_channels(self):
-        self.assertTrue(self.delivered("esp32-front", "renewvan/relay/front-01/state", "true"))
+        self.assertTrue(
+            self.delivered("esp32-front", "renewvan/entity/relay/front-01/state", "true")
+        )
 
     def test_autoterm_publishes_heater_state_but_cannot_command_the_heater(self):
         for topic in (
-            "renewvan/autoterm/info",
-            "renewvan/autoterm/health",
-            "renewvan/heater/main/phase",
+            "renewvan/driver/autoterm/info",
+            "renewvan/driver/autoterm/health",
+            "renewvan/entity/heater/main/phase",
         ):
             self.assertTrue(self.delivered("autoterm", topic), topic)
         for topic in ("mode", "setpoint_c", "power_level", "ventilating", "clear_error"):
-            self.assertFalse(self.delivered("autoterm", f"renewvan/heater/main/{topic}/set"), topic)
+            self.assertFalse(
+                self.delivered("autoterm", f"renewvan/entity/heater/main/{topic}/set"), topic
+            )
         # not what the pinned driver writes, and not a namespace it owns
-        self.assertFalse(self.delivered("autoterm", "renewvan/heater/health"))
-        self.assertFalse(self.delivered("autoterm", "renewvan/autoterm/other"))
+        self.assertFalse(self.delivered("autoterm", "renewvan/entity/heater/health"))
+        self.assertFalse(self.delivered("autoterm", "renewvan/driver/autoterm/other"))
 
     def test_command_can_still_send_a_heater_command(self):
-        self.assertTrue(self.delivered("command", "renewvan/heater/main/mode/set", '"heat"'))
+        self.assertTrue(self.delivered("command", "renewvan/entity/heater/main/mode/set", '"heat"'))
+
+    def test_the_hub_commands_a_boards_winter_mode_but_not_a_relay_named_winter_mode(self):
+        self.assertTrue(
+            self.delivered("hub", "renewvan/driver/esp32-front/winter-mode/set", "true")
+        )
+        self.assertFalse(self.delivered("hub", "renewvan/entity/relay/winter-mode/set", "true"))
+
+    def test_a_driver_writes_its_own_driver_and_entity_topics_only(self):
+        for topic in ("renewvan/driver/tank/health", "renewvan/entity/tank/fresh/level"):
+            self.assertTrue(self.delivered("tank", topic), topic)
+        for topic in (
+            "renewvan/driver/gps/health",
+            "renewvan/entity/battery/house/soc",
+            "renewvan/tank/fresh/level",  # the old layout (ADR 0039)
+        ):
+            self.assertFalse(self.delivered("tank", topic), topic)
 
 
 if __name__ == "__main__":
