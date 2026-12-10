@@ -82,6 +82,15 @@ class BrokerAccountsReadTheRegistryTest(unittest.TestCase):
             deploy, r"rsync -az [^\n]*bin/broker-accounts\.sh bin/broker-clients\.conf [^\n]*/bin/"
         )
 
+    def test_deploy_loads_the_acl_before_drivers_reconnect(self):
+        # a recreated driver publishes info, health and identity only on connect (hub#259 cutover)
+        deploy = (BIN / "deploy.sh").read_text()
+        hup = deploy.index("docker kill -s HUP renewvan-mosquitto")
+        up = deploy.index("docker compose up -d --remove-orphans")
+        self.assertLess(hup, up)
+        for plugin in ("renewvan-hub", "renewvan-kiosk"):
+            self.assertGreater(deploy.index(f"systemctl restart {plugin} ||"), up)
+
 
 if __name__ == "__main__":
     unittest.main()
