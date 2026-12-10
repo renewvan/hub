@@ -5,9 +5,10 @@ Driver info, health and entity topics are retained by design (docs/adr/0011), so
 Driver looks exactly like an offline one and its widgets stay on screen for ever. The Driver is
 gone from the bus only once its retained topics are cleared. This clears:
 
-  renewvan/<key>/info, .../health, .../winter-mode, ...     the Driver's own namespace
-  renewvan/<entity>/<id>/<anything>                          every instance that names the Driver
-                                                             in its retained `driver` property
+  renewvan/driver/<key>/info, .../health, .../winter-mode, ...  the Driver's own namespace
+  renewvan/entity/<entity>/<id>/<anything>                      every instance that names the
+                                                                Driver in its retained `driver`
+                                                                property
 
 It reads what is actually retained instead of assuming a shape, so a Driver of any `publishes`
 set is cleared. It refuses while the Driver's health is `online` (a live Driver would republish
@@ -34,8 +35,8 @@ import sys
 
 BUS = "renewvan"
 
-# The Driver key rule of schema/driver-info.schema.json, plus "hub": renewvan/hub/# is the hub
-# plugin's own namespace, never a Driver's.
+# The Driver key rule of schema/driver-info.schema.json, with the reserved keys demo and hub
+# (docs/adr/0039-topic-kinds.md).
 KEY_RE = re.compile(r"^(?!driver-)(?!demo$)(?!hub$)[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
 
@@ -51,18 +52,18 @@ def validate_key(key):
 
 def namespace_topics(key, topics):
     """The retained topics under the Driver's own namespace (info, health, winter-mode), sorted."""
-    prefix = f"{BUS}/{key}/"
+    prefix = f"{BUS}/driver/{key}/"
     return sorted(t for t in topics if t.startswith(prefix))
 
 
-_DRIVER_TOPIC_RE = re.compile(rf"^{BUS}/([^/]+)/([^/]+)/driver$")
+_DRIVER_TOPIC_RE = re.compile(rf"^{BUS}/entity/([^/]+)/([^/]+)/driver$")
 
 
 def attributed_instances(key, topics):
     """{(entity, id)} whose retained `driver` property is a JSON string equal to the key.
 
-    The four-segment shape keeps the Demo namespace out: renewvan/demo/<entity>/<id>/driver has
-    five segments and never matches.
+    The entity/ prefix keeps the Demo namespace out: renewvan/demo/entity/<entity>/<id>/driver
+    never matches.
     """
     found = set()
     for topic, payload in topics.items():
@@ -79,7 +80,7 @@ def attributed_instances(key, topics):
 
 def instance_topics(entity, instance_id, topics):
     """Every retained topic of one instance, sorted."""
-    prefix = f"{BUS}/{entity}/{instance_id}/"
+    prefix = f"{BUS}/entity/{entity}/{instance_id}/"
     return sorted(t for t in topics if t.startswith(prefix))
 
 
@@ -94,7 +95,7 @@ def topics_to_clear(key, topics):
 def _retained_info(key, topics):
     """The Driver's retained info as a dict, or {} when it has none or it is not an object."""
     try:
-        payload = json.loads(topics.get(f"{BUS}/{key}/info", ""))
+        payload = json.loads(topics.get(f"{BUS}/driver/{key}/info", ""))
     except ValueError:
         return {}
     return payload if isinstance(payload, dict) else {}
@@ -115,7 +116,7 @@ def unattributed_instances(types, topics):
     attributed = {(m.group(1), m.group(2)) for t in topics if (m := _DRIVER_TOPIC_RE.match(t))}
     found = set()
     for entity in types:
-        prefix = f"{BUS}/{entity}/"
+        prefix = f"{BUS}/entity/{entity}/"
         ids = {t[len(prefix) :].split("/", 1)[0] for t in topics if t.startswith(prefix)}
         found.update((entity, i) for i in ids if (entity, i) not in attributed)
     return sorted(found)
@@ -123,7 +124,7 @@ def unattributed_instances(types, topics):
 
 def is_online(key, topics):
     """True when the Driver's retained health says online (bare word, LWT-maintained)."""
-    return topics.get(f"{BUS}/{key}/health", "").strip('" ') == "online"
+    return topics.get(f"{BUS}/driver/{key}/health", "").strip('" ') == "online"
 
 
 def has_hub_power(key, topics):
@@ -133,7 +134,7 @@ def has_hub_power(key, topics):
 
 def discovery_filters(key):
     """The subscription filters that find everything a Driver can leave retained."""
-    return [f"{BUS}/{key}/#", f"{BUS}/+/+/driver"]
+    return [f"{BUS}/driver/{key}/#", f"{BUS}/entity/+/+/driver"]
 
 
 def parse_retained(output):
@@ -168,7 +169,9 @@ def clear(topic, mosquitto_args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("key", help="the Driver key that was uninstalled (renewvan/<key>/...)")
+    parser.add_argument(
+        "key", help="the Driver key that was uninstalled (renewvan/driver/<key>/...)"
+    )
     parser.add_argument(
         "--dry-run", action="store_true", help="list what would be cleared, change nothing"
     )
@@ -225,7 +228,7 @@ def main(argv=None):
         elif report:
             print(
                 "note: not cleared, no `driver` property to attribute them: "
-                + ", ".join(f"{BUS}/{e}/{i}/#" for e, i in report)
+                + ", ".join(f"{BUS}/entity/{e}/{i}/#" for e, i in report)
                 + " — if any belonged to this Driver, clear them by hand",
                 file=sys.stderr,
             )

@@ -57,6 +57,13 @@ _stub_hardware_modules()
 import kiosk as nk  # noqa: E402
 
 
+class TopicTests(unittest.TestCase):
+    def test_the_display_topics_sit_under_the_hub_kind(self):
+        # ADR 0039: a host plugin publishes under renewvan/hub/<plugin>/
+        self.assertEqual(nk.TOPIC_STATE, "renewvan/hub/kiosk/display/power")
+        self.assertEqual(nk.TOPIC_SET, "renewvan/hub/kiosk/display/power/set")
+
+
 class _FakeClient:
     def __init__(self):
         self.published = []

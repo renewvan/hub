@@ -365,25 +365,30 @@ class BrokerAccountsTest(Harness):
         self.assertNotIn("pattern readwrite", head)
         self.assertEqual(self.values()["BROKER_ACL_OPEN"], "1")
         # drivers write only their own namespaces, never a set topic of another client
-        self.assertIn("topic write renewvan/tank/#", self.acl_block("tank"))
+        self.assertIn("topic write renewvan/driver/tank/#", self.acl_block("tank"))
+        self.assertIn("topic write renewvan/entity/tank/#", self.acl_block("tank"))
         self.assertNotIn("relay", self.acl_block("tank"))
-        self.assertIn("topic write renewvan/battery/#", self.acl_block("wattcycle"))
+        self.assertIn("topic write renewvan/entity/battery/#", self.acl_block("wattcycle"))
         autoterm = self.acl_block("autoterm")
-        # info, health, last will: renewvan/autoterm/ (pinned v0.2.3); telemetry: renewvan/heater/
-        for topic in ("renewvan/autoterm/info", "renewvan/autoterm/health", "renewvan/heater/+/+"):
+        # info, health, last will: renewvan/driver/autoterm/; telemetry: renewvan/entity/heater/
+        for topic in (
+            "renewvan/driver/autoterm/info",
+            "renewvan/driver/autoterm/health",
+            "renewvan/entity/heater/+/+",
+        ):
             self.assertIn(f"topic write {topic}\n", autoterm + "\n")
         # it only subscribes to its set topics: no write on them, no wildcard over either namespace
-        self.assertNotIn("renewvan/heater/#", autoterm)
-        self.assertNotIn("renewvan/autoterm/#", autoterm)
+        self.assertNotIn("renewvan/entity/heater/#", autoterm)
+        self.assertNotIn("renewvan/driver/autoterm/#", autoterm)
         for line in autoterm.splitlines():
             self.assertFalse(line.endswith("/set"), line)
         # command writes only set topics
         command = self.acl_block("command")
         for topic in (
-            "renewvan/relay/+/set",
-            "renewvan/relay/+/name/set",
-            "renewvan/kiosk/display/+/set",
-            "renewvan/heater/+/set",
+            "renewvan/entity/relay/+/set",
+            "renewvan/entity/relay/+/name/set",
+            "renewvan/hub/kiosk/display/+/set",
+            "renewvan/entity/heater/+/set",
             "renewvan/demo/enabled/set",
         ):
             self.assertIn(f"topic write {topic}\n", command + "\n")
@@ -408,12 +413,14 @@ class BrokerAccountsTest(Harness):
         self.assertEqual(self.run_script().returncode, 0)
         for mine, other in (("esp32-front", "esp32-rear"), ("esp32-rear", "esp32-front")):
             block = self.acl_block(mine)
-            self.assertIn(f"topic write renewvan/{mine}/#\n", block + "\n")
+            self.assertIn(f"topic write renewvan/driver/{mine}/#\n", block + "\n")
             self.assertNotIn(other, block)
-            self.assertNotIn("renewvan/esp32/#", block, "no family-wide grant")
+            self.assertNotIn("renewvan/driver/esp32/#", block, "no family-wide grant")
             self.assertNotIn("esp32-+", block, "no wildcard over board keys")
-            self.assertNotIn("renewvan/relay/#", block, "relay topics are listed, never wholesale")
-            self.assertIn("topic write renewvan/relay/+/state\n", block + "\n")
+            self.assertNotIn(
+                "renewvan/entity/relay/#", block, "relay topics are listed, never wholesale"
+            )
+            self.assertIn("topic write renewvan/entity/relay/+/state\n", block + "\n")
         self.assertNotIn("\nuser esp32\n", self.acl(), "the old family account is gone")
 
     def test_no_boards_means_no_board_accounts(self):
@@ -436,7 +443,7 @@ class BrokerAccountsTest(Harness):
         ]
         self.assertIn("esp32-garage", users)
         self.assertIn(
-            "topic write renewvan/esp32-garage/#\n", self.acl_block("esp32-garage") + "\n"
+            "topic write renewvan/driver/esp32-garage/#\n", self.acl_block("esp32-garage") + "\n"
         )
 
     def test_dropping_a_board_warns_loudly_but_does_not_block(self):

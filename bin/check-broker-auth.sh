@@ -11,7 +11,7 @@
 #      you know are harmless can be excluded with CHECK_ALLOW_ANON=<regex on the client id>.
 #   4. When the broker is closed (BROKER_ACL_OPEN=0), an anonymous client cannot even connect.
 #
-# Probes use unknown ids (renewvan/relay/zz-check-probe/...) that no device listens to, and unretained
+# Probes use unknown ids (renewvan/entity/relay/zz-check-probe/...) that no device listens to, and unretained
 # payloads, so nothing real is switched. The demo toggle is re-published with its CURRENT value.
 #
 # Usage: bin/check-broker-auth.sh [--stage3]      Exit 0 = every check passed, 1 = at least one failed.
@@ -62,7 +62,7 @@ expect_denied() { # <user> <topic> <payload>
   if [[ -z "$(probe "$1" "$2" "$3")" ]]; then pass "$1 cannot write $2"; else fail "$1 CAN write $2 (it must not)"; fi
 }
 
-PROBE_RELAY="renewvan/relay/zz-check-probe"
+PROBE_RELAY="renewvan/entity/relay/zz-check-probe"
 
 # A failed probe must not read as a denial: the broker has to answer first.
 # Log in as the reader and read renewvan/# ($SYS is not readable). mosquitto_sub exits 27 when it stayed
@@ -138,9 +138,9 @@ expect_denied tank "${PROBE_RELAY}/set" false
 for i in "${!BOARDS[@]}"; do
   name="${BOARDS[i]}"
   expect_denied "esp32-${name}" "${PROBE_RELAY}/set" false
-  expect_allowed "esp32-${name}" "renewvan/esp32-${name}/zz-check-probe" false
+  expect_allowed "esp32-${name}" "renewvan/driver/esp32-${name}/zz-check-probe" false
   neighbour="${BOARDS[(i + 1) % ${#BOARDS[@]}]}"
-  [[ "${neighbour}" == "${name}" ]] || expect_denied "esp32-${name}" "renewvan/esp32-${neighbour}/zz-check-probe" false
+  [[ "${neighbour}" == "${name}" ]] || expect_denied "esp32-${name}" "renewvan/driver/esp32-${neighbour}/zz-check-probe" false
 done
 expect_denied reader "${PROBE_RELAY}/set" false
 demo_now="$(docker exec "${BROKER_CONTAINER}" mosquitto_sub -h localhost -u reader -P "${READER_PW}" -t renewvan/demo/enabled -W 2 -C 1 2>/dev/null || true)"

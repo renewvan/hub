@@ -4,16 +4,17 @@ Winter mode in the hub plugin (docs/adr/0033-winter-mode-and-hub-power.md).
   renewvan/hub/winter-mode           (retained)  state, JSON boolean
                                                  (schema/hub-winter-mode.schema.json)
   renewvan/hub/winter-mode/set       (no)        Start winter mode, `true` only, any client
-  renewvan/<driver>/winter-mode/set  (no)        `true`, this plugin to the Hub power board only
-  renewvan/<driver>/winter-mode      (retained)  the board's own flag
-                                                 (schema/driver-winter-mode.schema.json)
+  renewvan/driver/<driver>/winter-mode/set  (no)        `true`, this plugin to the Hub power board
+                                                        only
+  renewvan/driver/<driver>/winter-mode      (retained)  the board's own flag
+                                                        (schema/driver-winter-mode.schema.json)
 
 The state is `false` on every connect. On Start winter mode the plugin refuses (republishing
 `false`, so the client gets an answer) in Demo mode, while any heater's phase is not `off`, or
 unless exactly one Driver info announces `hub_power`. Otherwise it sends that board its Winter
 mode command and waits CONFIRM_TIMEOUT_S for the board's confirmation: a LIVE `true` on
-renewvan/<driver>/winter-mode, never a retained one, which could be left from an earlier winter.
-Confirmed, it publishes `true` and powers the Pi off POWER_OFF_GRACE_S later, so the state
+renewvan/driver/<driver>/winter-mode, never a retained one, which could be left from an earlier
+winter. Confirmed, it publishes `true` and powers the Pi off POWER_OFF_GRACE_S later, so the state
 reaches the broker first; the board cuts Hub power after its own delay. Not confirmed in time,
 it publishes `false` and stays up: a halted Pi on a Hub power relay that is still on could not
 be woken.
@@ -27,10 +28,10 @@ from typing import Callable
 
 STATE_TOPIC = "renewvan/hub/winter-mode"
 SET_TOPIC = f"{STATE_TOPIC}/set"
-INFO_FILTER = "renewvan/+/info"
-BOARD_STATE_FILTER = "renewvan/+/winter-mode"
-BOARD_SET_FILTER = "renewvan/+/winter-mode/set"
-HEATER_PHASE_FILTER = "renewvan/heater/+/phase"
+INFO_FILTER = "renewvan/driver/+/info"
+BOARD_STATE_FILTER = "renewvan/driver/+/winter-mode"
+BOARD_SET_FILTER = "renewvan/driver/+/winter-mode/set"
+HEATER_PHASE_FILTER = "renewvan/entity/heater/+/phase"
 DEMO_ENABLED_TOPIC = "renewvan/demo/enabled"
 
 CONFIRM_TIMEOUT_S = 10.0
@@ -108,17 +109,16 @@ class WinterMode:
                 self._start(client, _json(msg.payload))
             elif topic == DEMO_ENABLED_TOPIC:
                 self._demo = _json(msg.payload) is True
-            elif len(parts) == 4 and parts[1] == "heater" and parts[3] == "phase":
+            elif len(parts) == 5 and parts[1:3] == ["entity", "heater"] and parts[4] == "phase":
                 phase = _json(msg.payload)
                 if isinstance(phase, str):
-                    self._heater_phase[parts[2]] = phase
+                    self._heater_phase[parts[3]] = phase
                 else:
-                    self._heater_phase.pop(parts[2], None)
-            elif len(parts) == 3 and parts[2] == "info":
-                self._info(parts[1], _json(msg.payload))
-            elif len(parts) == 3 and parts[2] == "winter-mode":
-                if parts[1] != "hub":
-                    self._board_state(client, parts[1], _json(msg.payload), msg.retain)
+                    self._heater_phase.pop(parts[3], None)
+            elif len(parts) == 4 and parts[1] == "driver" and parts[3] == "info":
+                self._info(parts[2], _json(msg.payload))
+            elif len(parts) == 4 and parts[1] == "driver" and parts[3] == "winter-mode":
+                self._board_state(client, parts[2], _json(msg.payload), msg.retain)
             else:
                 return False
         return True
@@ -150,7 +150,7 @@ class WinterMode:
             return
         (driver,) = self._hub_power
         self._pending = driver
-        client.publish(f"renewvan/{driver}/winter-mode/set", "true", qos=1, retain=False)
+        client.publish(f"renewvan/driver/{driver}/winter-mode/set", "true", qos=1, retain=False)
         self._cancel_timeout = self._schedule(CONFIRM_TIMEOUT_S, lambda: self._timeout(client))
         log.info("Winter mode: asked %s, waiting for its confirmation", driver)
 

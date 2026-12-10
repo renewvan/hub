@@ -111,7 +111,7 @@ Fleet: which Drivers the van has, and the bus contract version, as one retained 
 from the Drivers' info topics, so a consumer can settle after the retained replay instead of
 guessing (ADR 0035). See fleet.py:
 
-  renewvan/hub/fleet  (retained)  {"contract": 1, "drivers": ["tank", "venus", ...]}
+  renewvan/hub/fleet  (retained)  {"contract": 2, "drivers": ["tank", "venus", ...]}
                                   (schema/hub-fleet.schema.json)
 
 Configuration via environment (or /etc/renewvan/hub.env):
@@ -272,7 +272,9 @@ def on_message(client: mqtt.Client, userdata, msg):
     setting = _BY_SET_TOPIC.get(msg.topic)
     if setting is not None:
         setting.command(client, msg.payload)
-    elif not FLEET.message(client, msg):
+    else:
+        # Both need a Driver's info; each ignores topics that are not its own.
+        FLEET.message(client, msg)
         WINTER_MODE.message(client, msg)
 
 

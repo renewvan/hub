@@ -60,6 +60,11 @@ RUNNING = {
 }
 
 
+class TopicTests(unittest.TestCase):
+    def test_the_status_topic_sits_under_the_hub_kind(self):
+        self.assertEqual(ts.TOPIC_STATUS, "renewvan/hub/tailscale/status")  # ADR 0039
+
+
 class QueryTailscaleTests(unittest.TestCase):
     def _run(self, result=None, exc=None):
         cm = mock.patch.object(ts.subprocess, "run", side_effect=exc, return_value=result)
