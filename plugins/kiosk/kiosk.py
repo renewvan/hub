@@ -5,10 +5,10 @@ control, and auto-sleep idle timer. Systemd service `renewvan-kiosk`.
 
 ## Display power
 
-Subscribes to  renewvan/kiosk/display/power/set  ("on" | "off").
+Subscribes to  renewvan/hub/kiosk/display/power/set  ("on" | "off").
 Drives the backlight's bl_power sysfs node (default) or the configured
 display-power commands, whose names are in the env var list below.
-Publishes the resulting state retained to  renewvan/kiosk/display/power.
+Publishes the resulting state retained to  renewvan/hub/kiosk/display/power.
 
 On startup the plugin probes the display-power command to read the current
 state and publishes it as the initial retained value, so the bus always
@@ -16,7 +16,7 @@ reflects hardware reality rather than the last command.
 
 ## Brightness
 
-Subscribes to  renewvan/kiosk/display/brightness/set  (integer 0-100,
+Subscribes to  renewvan/hub/kiosk/display/brightness/set  (integer 0-100,
 normalized — the wire contract doesn't encode the attached panel's native
 brightness range). Writes the kernel backlight sysfs node
 (/sys/class/backlight/<id>/brightness, rescaled to the panel's native
@@ -26,8 +26,8 @@ display-power startup probe.
 
 ## Auto-sleep idle timer
 
-Subscribes to  renewvan/kiosk/display/auto-sleep-enabled/set  (boolean) and
-renewvan/kiosk/display/auto-sleep-timeout-minutes/set  (integer, one of
+Subscribes to  renewvan/hub/kiosk/display/auto-sleep-enabled/set  (boolean) and
+renewvan/hub/kiosk/display/auto-sleep-timeout-minutes/set  (integer, one of
 1/5/15/30). When enabled, the plugin tracks touch activity on the same evdev
 touch device already used for touch-to-wake; once the configured number of
 idle minutes elapses with the display on, the plugin sleeps the display
@@ -92,17 +92,17 @@ DISPLAY_QUERY_CMD = os.environ.get("DISPLAY_QUERY_CMD", "")
 TOUCH_DEVICE = os.environ.get("TOUCH_DEVICE", "")
 BRIGHTNESS_DEVICE = os.environ.get("BRIGHTNESS_DEVICE", "")
 
-TOPIC_STATE = "renewvan/kiosk/display/power"
-TOPIC_SET = "renewvan/kiosk/display/power/set"
+TOPIC_STATE = "renewvan/hub/kiosk/display/power"
+TOPIC_SET = "renewvan/hub/kiosk/display/power/set"
 
-TOPIC_BRIGHTNESS_STATE = "renewvan/kiosk/display/brightness"
-TOPIC_BRIGHTNESS_SET = "renewvan/kiosk/display/brightness/set"
+TOPIC_BRIGHTNESS_STATE = "renewvan/hub/kiosk/display/brightness"
+TOPIC_BRIGHTNESS_SET = "renewvan/hub/kiosk/display/brightness/set"
 
-TOPIC_AUTO_SLEEP_ENABLED_STATE = "renewvan/kiosk/display/auto-sleep-enabled"
-TOPIC_AUTO_SLEEP_ENABLED_SET = "renewvan/kiosk/display/auto-sleep-enabled/set"
+TOPIC_AUTO_SLEEP_ENABLED_STATE = "renewvan/hub/kiosk/display/auto-sleep-enabled"
+TOPIC_AUTO_SLEEP_ENABLED_SET = "renewvan/hub/kiosk/display/auto-sleep-enabled/set"
 
-TOPIC_AUTO_SLEEP_TIMEOUT_STATE = "renewvan/kiosk/display/auto-sleep-timeout-minutes"
-TOPIC_AUTO_SLEEP_TIMEOUT_SET = "renewvan/kiosk/display/auto-sleep-timeout-minutes/set"
+TOPIC_AUTO_SLEEP_TIMEOUT_STATE = "renewvan/hub/kiosk/display/auto-sleep-timeout-minutes"
+TOPIC_AUTO_SLEEP_TIMEOUT_SET = "renewvan/hub/kiosk/display/auto-sleep-timeout-minutes/set"
 
 VALID_PAYLOADS = {"on", "off"}
 AUTO_SLEEP_TIMEOUT_CHOICES = {1, 5, 15, 30}
