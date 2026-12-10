@@ -1,0 +1,7 @@
+{
+  "driver": "vedirect",
+  "name": "Orion XS input",
+  "kind": "starter",
+  "voltage_v": 12.62,
+  "voltage_alarm": "ok"
+}

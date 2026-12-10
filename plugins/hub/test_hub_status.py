@@ -263,6 +263,7 @@ class SettingsWiringTests(_Settings):
                 (f"renewvan/hub/{name}", f"renewvan/hub/{name}/set")
                 for name in (
                     "primary-battery",
+                    "starter-battery",
                     "icons",
                     "relay-groups",
                     "relay-group-list",
@@ -281,6 +282,7 @@ class SettingsWiringTests(_Settings):
             paths,
             [
                 "/var/lib/renewvan-hub/primary-battery.json",
+                "/var/lib/renewvan-hub/starter-battery.json",
                 "/var/lib/renewvan-hub/icons.json",
                 "/var/lib/renewvan-hub/relay-groups.json",
                 "/var/lib/renewvan-hub/relay-group-list.json",

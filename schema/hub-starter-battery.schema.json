@@ -1,0 +1,8 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://renewvan.dev/schema/hub-starter-battery.schema.json",
+  "title": "hub-starter-battery",
+  "description": "Payload for the shared starter battery setting: which battery instance with `kind` `starter` every client shows as the van's starter battery (the van has one, but several instances may measure it, e.g. an alternator charger's input and a battery monitor's aux input). Published retained by the hub plugin to renewvan/hub/starter-battery (state), restored from the value it persisted on the Pi and published on every (re)connect, default \"auto\"; sent unretained by a client to renewvan/hub/starter-battery/set (command), which the plugin persists and republishes as state. The value is either \"auto\" (deterministic: sort the starter instance ids, take the first that reports `voltage_v`) or a battery instance id (e.g. \"hq2234abcde-input\"). The hub plugin does not know which instances exist, so it does not check the id against them: it only rejects payloads that are not a non-empty JSON string. A consumer whose id is not on the bus, not a starter battery or not reporting falls back to \"auto\". Whether a client draws the starter battery at all is that client's own display option, not this setting. See docs/adr/0037-battery-kind-and-the-shared-starter-battery.md.",
+  "type": "string",
+  "minLength": 1
+}

@@ -1,6 +1,6 @@
 # plugins/hub
 
-Publishes the Pi's own local-network address and the hub's and dashboard's versions to the Renewvan MQTT bus, so the dashboard can show the hub's IP and, under Settings › General › Firmware, which hub and dashboard releases are running. It reads the address from the Pi itself, so it works whether or not a router Driver is installed. It also owns the shared **Primary battery**, entity **icons** and **relay groups** settings (below). Shipped by default; nothing to configure.
+Publishes the Pi's own local-network address and the hub's and dashboard's versions to the Renewvan MQTT bus, so the dashboard can show the hub's IP and, under Settings › General › Firmware, which hub and dashboard releases are running. It reads the address from the Pi itself, so it works whether or not a router Driver is installed. It also owns the shared **Primary battery**, **Starter battery**, entity **icons** and **relay groups** settings (below). Shipped by default; nothing to configure.
 
 ## MQTT topics
 
@@ -9,6 +9,8 @@ Publishes the Pi's own local-network address and the hub's and dashboard's versi
 | `renewvan/hub/status`               | yes      | plugin → bus    |
 | `renewvan/hub/primary-battery`      | yes      | plugin → bus    |
 | `renewvan/hub/primary-battery/set`  | no       | client → plugin |
+| `renewvan/hub/starter-battery`      | yes      | plugin → bus    |
+| `renewvan/hub/starter-battery/set`  | no       | client → plugin |
 | `renewvan/hub/icons`                | yes      | plugin → bus    |
 | `renewvan/hub/icons/set`            | no       | client → plugin |
 | `renewvan/hub/relay-groups`         | yes      | plugin → bus    |
@@ -67,7 +69,7 @@ The plugin subscribes to `renewvan/+/info`, rebuilds the set from the retained r
 
 ### Shared settings
 
-The five settings below share one lifecycle, implemented once in `shared_setting.py`: a retained state topic `renewvan/hub/<name>`, an unretained command topic `…/set`, a default that is published but never persisted, a file in `/var/lib/renewvan-hub/<name>.json` (override with `<NAME>_PATH`) replaced atomically, and a shape check. `hub_status.py` only declares each one: its name, its schema, its default and, for the maps, how a command merges into the state. The check is compiled from the schema file itself (the plugin's venv has no `jsonschema`, so `shared_setting.py` implements the few keywords the hub schemas use and refuses any other); `bin/deploy.sh` ships the `schema/hub-*.schema.json` files to `/opt/renewvan/plugins/hub/schema/`, and `test_shared_setting.py` proves the check judges every example as `jsonschema` does.
+The settings below share one lifecycle, implemented once in `shared_setting.py`: a retained state topic `renewvan/hub/<name>`, an unretained command topic `…/set`, a default that is published but never persisted, a file in `/var/lib/renewvan-hub/<name>.json` (override with `<NAME>_PATH`) replaced atomically, and a shape check. `hub_status.py` only declares each one: its name, its schema, its default and, for the maps, how a command merges into the state. The check is compiled from the schema file itself (the plugin's venv has no `jsonschema`, so `shared_setting.py` implements the few keywords the hub schemas use and refuses any other); `bin/deploy.sh` ships the `schema/hub-*.schema.json` files to `/opt/renewvan/plugins/hub/schema/`, and `test_shared_setting.py` proves the check judges every example as `jsonschema` does.
 
 ### `renewvan/hub/primary-battery`
 
@@ -86,6 +88,14 @@ A client changes it by publishing the same payload, unretained, to `renewvan/hub
 - **Published on every (re)connect**: the persisted value, retained, so a broker that lost retained state heals as soon as the plugin reconnects.
 - **Not validated against instances.** The plugin does not know which batteries exist. It rejects only a payload that is not a non-empty JSON string (non-JSON, a number, an empty string): the payload is ignored and logged, the state is left as it was. An id that is not on the bus (or not complete) is the consumer's problem: the dashboard falls back to `auto` and says so.
 - If the file cannot be written, the command is logged as an error and not applied, rather than publishing a value that would silently revert on restart.
+
+### `renewvan/hub/starter-battery`
+
+The van has one starter battery, but several instances may measure it (an Orion XS's input and a SmartShunt's aux input are both `battery` instances with `kind` `starter`), so which _instance_ every client shows is a shared setting, the same as the Primary battery (`docs/adr/0037-battery-kind-and-the-shared-starter-battery.md`).
+
+**Payload** (JSON string, `schema/hub-starter-battery.schema.json`): `"auto"` (the first starter instance by sorted id that reports `voltage_v`) or a battery instance id such as `"hq2234abcde-input"`.
+
+Everything else is as for `renewvan/hub/primary-battery`: changed through `renewvan/hub/starter-battery/set`, default `"auto"`, persisted in `/var/lib/renewvan-hub/starter-battery.json` (override with `STARTER_BATTERY_PATH`), republished on every (re)connect, and checked for shape only. Whether a client draws the starter battery at all is that client's own display option, not this setting.
 
 ### `renewvan/hub/icons`
 
@@ -227,6 +237,7 @@ Override defaults in `/etc/renewvan/hub.env` (seeded on first deploy):
 # MQTT_PASSWORD=
 # POLL_INTERVAL=30
 # PRIMARY_BATTERY_PATH=/var/lib/renewvan-hub/primary-battery.json
+# STARTER_BATTERY_PATH=/var/lib/renewvan-hub/starter-battery.json
 # ICONS_PATH=/var/lib/renewvan-hub/icons.json
 # RELAY_GROUPS_PATH=/var/lib/renewvan-hub/relay-groups.json
 # RELAY_GROUP_LIST_PATH=/var/lib/renewvan-hub/relay-group-list.json
@@ -241,6 +252,7 @@ Restart the service after changes: `sudo systemctl restart renewvan-hub`
 ```sh
 mosquitto_sub -h <pi> -t renewvan/hub/status -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/primary-battery -C 1
+mosquitto_sub -h <pi> -t renewvan/hub/starter-battery -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/icons -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/relay-groups -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/relay-group-list -C 1

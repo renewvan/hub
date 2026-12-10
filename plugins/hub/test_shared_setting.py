@@ -312,6 +312,7 @@ class AgreesWithTheSchemaTests(unittest.TestCase):
 
     NAMES = (
         "hub-primary-battery",
+        "hub-starter-battery",
         "hub-icons",
         "hub-icon-set",
         "hub-relay-groups",
