@@ -261,14 +261,28 @@ PY
     rm -f "${tmp}"
     return 3 # already current
   fi
+  # Every file this writes carries a broker credential. A plugin's env file is read by root (600); a
+  # driver's config.ini by its container, whose uid may not be the file's (driver-vedirect runs as 10002,
+  # driver-wattcycle as 10001) but whose gid is 0: owner and group root only (640).
+  local mode=600
+  [[ "${kind}" == ini ]] && mode=640
   if [[ -w "${file}" ]]; then
     cat "${tmp}" >"${file}"
-    chmod 600 "${file}" # every file this writes carries a broker credential
+    chmod "${mode}" "${file}"
   else
     sudo -n tee "${file}" <"${tmp}" >/dev/null || { rm -f "${tmp}"; return 4; }
-    sudo -n chmod 600 "${file}" # a root-owned env file: keep the credential at 600
+    sudo -n chmod "${mode}" "${file}"
   fi
   rm -f "${tmp}"
+  if [[ "${kind}" == ini ]]; then
+    if [[ -n "${ENSURE_SECRETS_CHOWN:-}" ]]; then
+      ${ENSURE_SECRETS_CHOWN} ":0" "${file}"
+    elif [[ "$(id -u)" == "0" ]]; then
+      chgrp 0 "${file}"
+    else
+      sudo -n chgrp 0 "${file}"
+    fi || return 4
+  fi
 }
 
 # Push one client's password to the place that client reads it, and print the key when that file changed

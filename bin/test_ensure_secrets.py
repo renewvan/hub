@@ -75,6 +75,9 @@ class Harness(unittest.TestCase):
         curl = bindir / "curl"  # stands in for Grafana's /api/health
         curl.write_text("#!/bin/sh\nexit 0\n")
         curl.chmod(curl.stat().st_mode | stat.S_IXUSR)
+        chown = bindir / "fake-chown"  # records ownership changes instead of making them
+        chown.write_text('#!/bin/sh\necho "chown $*" >>"$FAKE_DOCKER_STATE/calls.log"\n')
+        chown.chmod(chown.stat().st_mode | stat.S_IXUSR)
         self.env = {
             **os.environ,
             "PATH": f"{bindir}:{os.environ['PATH']}",
@@ -83,7 +86,7 @@ class Harness(unittest.TestCase):
             "RENEWVAN_ETC": str(self.etc),
             "MOSQUITTO_IMAGE": "mosq:test",
             "CADDY_IMAGE": "caddy:test",
-            "ENSURE_SECRETS_CHOWN": "true",
+            "ENSURE_SECRETS_CHOWN": str(chown),
         }
         self.envfile = self.dir / ".env"
 
@@ -495,6 +498,11 @@ class BrokerAccountsTest(Harness):
         self.assertIn("sensor_min = 3", ini)
         self.assertIn("username = tank", ini)
         self.assertIn(f"password = {v[client_var('tank')]}", ini)
+        # A driver container may run as another uid (vedirect: 10002), gid 0: group root reads it.
+        ini_mode = stat.S_IMODE((self.etc / "tank" / "config.ini").stat().st_mode)
+        self.assertEqual(ini_mode, 0o640)
+        self.assertIn(f"chown :0 {self.etc / 'tank' / 'config.ini'}", self.calls())
+        self.assertEqual(stat.S_IMODE((self.etc / "kiosk.env").stat().st_mode), 0o600)
         kiosk = (self.etc / "kiosk.env").read_text()
         self.assertIn("DISPLAY_ON_CMD=x", kiosk)
         self.assertIn("MQTT_USERNAME=kiosk", kiosk)
