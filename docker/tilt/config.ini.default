@@ -2,7 +2,7 @@
 host = mosquitto
 
 [driver]
-; The level zero (renewvan/tilt/<id>/level_zero/set) persists here; the
+; The level zero (renewvan/entity/tilt/<id>/level_zero/set) persists here; the
 ; compose service mounts /etc/renewvan/tilt/state at this path so it survives
 ; a container recreate.
 state_dir = /app/state

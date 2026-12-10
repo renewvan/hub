@@ -2,18 +2,18 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/gps.schema.json",
   "title": "gps",
-  "description": "v0.1 device-model entity: position fix from a USB GPS/GLONASS/BeiDou (NMEA 0183) module, read directly by the renewvan/driver-gps driver (sensing, not a feed remap). Published under renewvan/gps/<id>/<property>. Every field is live -- republished on every poll (default 3s), no identity/startup-only fields. fix_quality/satellites_in_use/avg_snr_db are unconditional (avg_snr_db and satellites are absent only before the first GSV sentence is decoded); every position/motion field is published only while there is a fix (fix_quality != no_fix), and is never cleared when the fix is lost: latitude, longitude and fix_time are then the last known position (ADR 0038). satellites is one retained JSON array of every satellite the receiver reports in view (see docs/adr/0017-gps-satellites-as-one-retained-array.md).",
+  "description": "v0.1 device-model entity: position fix from a USB GPS/GLONASS/BeiDou (NMEA 0183) module, read directly by the renewvan/driver-gps driver (sensing, not a feed remap). Published under renewvan/entity/gps/<id>/<property>. Every field is live -- republished on every poll (default 3s), no identity/startup-only fields. fix_quality/satellites_in_use/avg_snr_db are unconditional (avg_snr_db and satellites are absent only before the first GSV sentence is decoded); every position/motion field is published only while there is a fix (fix_quality != no_fix), and is never cleared when the fix is lost: latitude, longitude and fix_time are then the last known position (ADR 0038). satellites is one retained JSON array of every satellite the receiver reports in view (see docs/adr/0017-gps-satellites-as-one-retained-array.md).",
   "type": "object",
   "properties": {
     "driver": {
       "type": "string",
       "pattern": "^(?!driver-)(?!demo$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "description": "Optional, retained. The key of the Driver publishing this instance: the <driver> segment of renewvan/<driver>/info, published as renewvan/gps/<id>/driver. Same slug rule as driver-info.schema.json. Identity field. A consumer must tolerate it being absent (a Driver that predates it) and then attributes the instance to every Driver whose info `publishes` lists 'gps'."
+      "description": "Optional, retained. The key of the Driver publishing this instance: the <driver> segment of renewvan/driver/<driver>/info, published as renewvan/entity/gps/<id>/driver. Same slug rule as driver-info.schema.json. Identity field. A consumer must tolerate it being absent (a Driver that predates it) and then attributes the instance to every Driver whose info `publishes` lists 'gps'."
     },
     "name": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional, retained. Human-readable label of this instance (e.g. 'House battery'), published as renewvan/gps/<id>/name. Identity field."
+      "description": "Optional, retained. Human-readable label of this instance (e.g. 'House battery'), published as renewvan/entity/gps/<id>/name. Identity field."
     },
     "fix_quality": {
       "type": "string",

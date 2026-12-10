@@ -850,7 +850,7 @@
     {
       "id": 14,
       "title": "Temperature",
-      "description": "Standalone probes (renewvan/temperature/<id>), one series per probe id. The driver's display name is identity config, not logged; the legend shows the id.",
+      "description": "Standalone probes (renewvan/entity/temperature/<id>), one series per probe id. The driver's display name is identity config, not logged; the legend shows the id.",
       "type": "timeseries",
       "datasource": {
         "type": "influxdb",

@@ -10,9 +10,9 @@ Connects the Pi to your [Tailscale](https://tailscale.com) tailnet and publishes
 
 ## MQTT topic
 
-| Topic                       | Retained | Direction    |
-| --------------------------- | -------- | ------------ |
-| `renewvan/tailscale/status` | yes      | plugin → bus |
+| Topic                           | Retained | Direction    |
+| ------------------------------- | -------- | ------------ |
+| `renewvan/hub/tailscale/status` | yes      | plugin → bus |
 
 **Payload** (JSON):
 

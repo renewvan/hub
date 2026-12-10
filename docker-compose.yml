@@ -65,7 +65,7 @@ services:
 
   # History for tank/relay/battery/solar/charger/router/temperature topics
   # (docs/architecture.md "Application services" row). Written by
-  # renewvan/logger, one point per renewvan/# message.
+  # renewvan/logger, one point per renewvan/entity/# message.
   influxdb:
     image: influxdb:2.9.1@sha256:e4572d094ac3272f06528ea904ce6b4cb3bb19be2db3b3b1acbd27ba5c3a73e2
     container_name: renewvan-influxdb
@@ -203,7 +203,7 @@ services:
 
   # RUT-360 Data to Server MQTT -> renewvan-bus router remap. Single
   # connection to this compose's own bus: subscribes the router's raw
-  # feed on renewvan/router/<id>/raw, republishes normalized retained
+  # feed on renewvan/driver/router/raw/<id>, republishes normalized retained
   # fields.
   driver-router:
     image: ghcr.io/renewvan/driver-router:v0.4.0
@@ -274,7 +274,7 @@ services:
   # conflict) -- see driver-tilt's own README's "Topics published" section.
   # Needs I2C device passthrough. The axis mapping for how the board is
   # mounted lives in the bind-mounted config.ini. /app/state is writable and
-  # persistent: the install level zero (set from renewvan/tilt/<id>/level_zero/set)
+  # persistent: the install level zero (set from renewvan/entity/tilt/<id>/level_zero/set)
   # lives there and is lost on a container recreate if it isn't a mounted volume.
   driver-tilt:
     image: ghcr.io/renewvan/driver-tilt:v0.4.0
@@ -406,7 +406,7 @@ services:
 
   # --- services ------------------------------------------------------
 
-  # renewvan/# -> InfluxDB point writer, one point per message.
+  # renewvan/entity/# -> InfluxDB point writer, one point per message.
   logger:
     image: ghcr.io/renewvan/logger:v0.1.5
     container_name: renewvan-logger

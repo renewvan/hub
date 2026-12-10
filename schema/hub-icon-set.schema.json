@@ -8,7 +8,7 @@
     "key": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*/[^/#+\\s]+$",
-      "description": "'<entity>/<id>': the entity domain and instance id of renewvan/<entity>/<id>/..."
+      "description": "'<entity>/<id>': the entity domain and instance id of renewvan/entity/<entity>/<id>/..."
     },
     "icon": {
       "type": ["string", "null"],

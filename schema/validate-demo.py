@@ -10,12 +10,16 @@ Checks, per scenario file (`*.demo.json`):
 
 Coverage rule (the per-driver demo requirement): every entity that has a
 <entity>.schema.json and appears in the demo envelope's `entity` enum must have
-at least one scenario file. Adding an entity without a demo scenario fails.
+at least one scenario file. Adding an entity without a demo scenario fails. An entity
+schema named after a topic kind (`entity`, `driver`, `hub`; ADR 0039) fails too.
+
+driver-demo replays scenarios on renewvan/demo/entity/<entity>/<id>/<property> and the
+fleet on renewvan/demo/driver/<driver>/{info,health}, mirroring the real layout.
 
 Fleet pass: the simulated Drivers in demo/fleet.demo-fleet.json (not matched by the
 `*.demo.json` glob above). Checks the envelope against demo-fleet.schema.json;
 each entry's `info` against driver-info.schema.json, with `info.driver` equal to the
-entry's `driver`; the reserved key `demo` is rejected (by the slug pattern in
+entry's `driver`; the reserved keys `demo` and `hub` are rejected (by the slug pattern in
 demo-fleet.schema.json and driver-info.schema.json); every `publishes` type has an
 entity scenario; `health_timeline` times are non-decreasing and < `loop_s`; exactly
 one Driver carries a `health_timeline`; versions and serials are visibly fake (`dev` or
@@ -44,6 +48,9 @@ FLEET_PATH = DEMO_DIR / "fleet.demo-fleet.json"
 
 # Schemas that are not bus entities (command/status topics, the envelope itself).
 NON_ENTITY_PREFIXES = ("kiosk-", "tailscale-", "hub-", "driver-", "demo")
+# Topic kinds (ADR 0039) can't be entity names; `demo` is taken by the envelope above.
+# Keep in step with validate-examples.sh.
+RESERVED_ENTITY_NAMES = ("entity", "driver", "hub")
 
 
 def load(path: Path):
@@ -86,8 +93,8 @@ def validate_fleet(covered: set[str], attributed: list[tuple[str, str, str]]) ->
     if env_errors:
         return [f"{rel}: envelope: {env_errors[0].message}"]
 
-    # The reserved key `demo` is rejected by the driver-key pattern in each schema; fail if the
-    # fleet's copy ever stops matching the real contract's.
+    # The reserved keys `demo` and `hub` are rejected by the driver-key pattern in each schema;
+    # fail if the fleet's copy ever stops matching the real contract's.
     fleet_pattern = fleet_schema["properties"]["drivers"]["items"]["properties"]["driver"][
         "pattern"
     ]
@@ -189,6 +196,11 @@ def main() -> int:
     schemas = {name: Draft7Validator(load(p)) for name, p in entity_schemas().items()}
     covered: set[str] = set()
     attributed: list[tuple[str, str, str]] = []
+    failures.extend(
+        f"{name}.schema.json: '{name}' is a reserved topic kind (ADR 0039), not an entity name"
+        for name in RESERVED_ENTITY_NAMES
+        if name in schemas
+    )
 
     for path in sorted(DEMO_DIR.glob("*.demo.json")):
         rel = path.relative_to(SCHEMA_DIR)

@@ -2,18 +2,18 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/battery.schema.json",
   "title": "battery",
-  "description": "v0.2 device-model entity: a battery as seen by a shunt, BMS, inverter-charger or voltage sensor, regardless of vendor. Published under renewvan/battery/<id>/<property>. A battery is a leisure battery (the bank the living area runs on, `kind` absent or `leisure`; a van may have several) or the starter battery (the vehicle's engine battery, `kind` `starter`; a van has one, which several instances may measure). A leisure battery must report the four core measurements; a starter battery must report `voltage_v` (ADR 0037). Everything else is optional because not every source can supply it (a shunt has no charge stage, a BMS-less lead-acid bank has no temperature probe). Consumers MUST tolerate absent optional properties.",
+  "description": "v0.2 device-model entity: a battery as seen by a shunt, BMS, inverter-charger or voltage sensor, regardless of vendor. Published under renewvan/entity/battery/<id>/<property>. A battery is a leisure battery (the bank the living area runs on, `kind` absent or `leisure`; a van may have several) or the starter battery (the vehicle's engine battery, `kind` `starter`; a van has one, which several instances may measure). A leisure battery must report the four core measurements; a starter battery must report `voltage_v` (ADR 0037). Everything else is optional because not every source can supply it (a shunt has no charge stage, a BMS-less lead-acid bank has no temperature probe). Consumers MUST tolerate absent optional properties.",
   "type": "object",
   "properties": {
     "driver": {
       "type": "string",
       "pattern": "^(?!driver-)(?!demo$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "description": "Optional, retained. The key of the Driver publishing this instance: the <driver> segment of renewvan/<driver>/info, published as renewvan/battery/<id>/driver. Same slug rule as driver-info.schema.json. Identity field. A consumer must tolerate it being absent (a Driver that predates it) and then attributes the instance to every Driver whose info `publishes` lists 'battery'."
+      "description": "Optional, retained. The key of the Driver publishing this instance: the <driver> segment of renewvan/driver/<driver>/info, published as renewvan/entity/battery/<id>/driver. Same slug rule as driver-info.schema.json. Identity field. A consumer must tolerate it being absent (a Driver that predates it) and then attributes the instance to every Driver whose info `publishes` lists 'battery'."
     },
     "name": {
       "type": "string",
       "minLength": 1,
-      "description": "Optional, retained. Human-readable label of this instance (e.g. 'House battery'), published as renewvan/battery/<id>/name. Identity field."
+      "description": "Optional, retained. Human-readable label of this instance (e.g. 'House battery'), published as renewvan/entity/battery/<id>/name. Identity field."
     },
     "kind": {
       "type": "string",

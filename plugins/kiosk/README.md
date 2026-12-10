@@ -5,16 +5,16 @@ an idle-based auto-sleep timer.
 
 ## MQTT
 
-| Topic                                                   | Direction          | Retained | Payload                                                            |
-| ------------------------------------------------------- | ------------------ | -------- | ------------------------------------------------------------------ |
-| `renewvan/kiosk/display/power/set`                      | dashboard → plugin | no       | `"on"` or `"off"`                                                  |
-| `renewvan/kiosk/display/power`                          | plugin → consumers | **yes**  | `"on"` or `"off"`                                                  |
-| `renewvan/kiosk/display/brightness/set`                 | dashboard → plugin | no       | `integer` 0–100 (normalized, rescaled to the panel's native range) |
-| `renewvan/kiosk/display/brightness`                     | plugin → consumers | **yes**  | `integer` 0–100                                                    |
-| `renewvan/kiosk/display/auto-sleep-enabled/set`         | dashboard → plugin | no       | `boolean`                                                          |
-| `renewvan/kiosk/display/auto-sleep-enabled`             | plugin → consumers | **yes**  | `boolean` (default `false`)                                        |
-| `renewvan/kiosk/display/auto-sleep-timeout-minutes/set` | dashboard → plugin | no       | `integer`, one of `1`/`5`/`15`/`30`                                |
-| `renewvan/kiosk/display/auto-sleep-timeout-minutes`     | plugin → consumers | **yes**  | `integer` (default `5`)                                            |
+| Topic                                                       | Direction          | Retained | Payload                                                            |
+| ----------------------------------------------------------- | ------------------ | -------- | ------------------------------------------------------------------ |
+| `renewvan/hub/kiosk/display/power/set`                      | dashboard → plugin | no       | `"on"` or `"off"`                                                  |
+| `renewvan/hub/kiosk/display/power`                          | plugin → consumers | **yes**  | `"on"` or `"off"`                                                  |
+| `renewvan/hub/kiosk/display/brightness/set`                 | dashboard → plugin | no       | `integer` 0–100 (normalized, rescaled to the panel's native range) |
+| `renewvan/hub/kiosk/display/brightness`                     | plugin → consumers | **yes**  | `integer` 0–100                                                    |
+| `renewvan/hub/kiosk/display/auto-sleep-enabled/set`         | dashboard → plugin | no       | `boolean`                                                          |
+| `renewvan/hub/kiosk/display/auto-sleep-enabled`             | plugin → consumers | **yes**  | `boolean` (default `false`)                                        |
+| `renewvan/hub/kiosk/display/auto-sleep-timeout-minutes/set` | dashboard → plugin | no       | `integer`, one of `1`/`5`/`15`/`30`                                |
+| `renewvan/hub/kiosk/display/auto-sleep-timeout-minutes`     | plugin → consumers | **yes**  | `integer` (default `5`)                                            |
 
 Payload schemas: `schema/kiosk-display-{power,brightness,auto-sleep-enabled,auto-sleep-timeout-minutes}.schema.json`.
 

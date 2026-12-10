@@ -43,6 +43,14 @@ check_publishes_enum() {
 
 check_publishes_enum driver-manifest.schema.json
 check_publishes_enum driver-info.schema.json
+# Topic kinds can't be entity names (ADR 0039); `demo` is taken by the scenario envelope.
+# Keep in step with RESERVED_ENTITY_NAMES in validate-demo.py.
+for reserved in entity driver hub; do
+  if [ -e "$reserved.schema.json" ]; then
+    echo "FAIL  $reserved.schema.json: '$reserved' is a reserved topic kind (ADR 0039), not an entity name"
+    status=1
+  fi
+done
 for schema in *.schema.json; do
   entity="${schema%.schema.json}"
   # The demo envelope has no examples/ fixtures; validate-demo.py owns demo/.
