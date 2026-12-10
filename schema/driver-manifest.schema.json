@@ -9,8 +9,8 @@
   "properties": {
     "driver": {
       "type": "string",
-      "pattern": "^(?!driver-)(?!demo$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "description": "The Driver's key: the topic segment in renewvan/driver/<driver>/info and renewvan/driver/<driver>/health, and the Home Assistant device identifier. A lowercase slug with no driver- prefix (repo renewvan/driver-venus is driver 'venus'). The reserved key 'demo' is rejected: it is the Demo namespace root, never a Driver."
+      "pattern": "^(?!driver-)(?!demo$)(?!hub$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "The Driver's key: the topic segment in renewvan/driver/<driver>/info and renewvan/driver/<driver>/health, and the Home Assistant device identifier. A lowercase slug with no driver- prefix (repo renewvan/driver-venus is driver 'venus'). The reserved keys 'demo' and 'hub' are rejected: they are the Demo namespace and hub roots, never a Driver (ADR 0039)."
     },
     "product": {
       "type": "string",

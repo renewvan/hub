@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/demo-fleet.schema.json",
   "title": "demo-fleet",
-  "description": "Envelope of the simulated Driver fleet, schema/demo/fleet.demo-fleet.json. One file declares every simulated Driver; it is named *.demo-fleet.json so the per-entity scenario glob (*.demo.json) never matches it, and schema/validate-demo.py reads it in a separate pass. Each entry in `drivers` is a complete Driver info (validated against driver-info.schema.json) plus the health to show; driver-demo publishes it retained under renewvan/demo/driver/<driver>/info and renewvan/demo/driver/<driver>/health, only while Demo mode is on, and clears both when it is switched off. A Driver with no `info` publishes health only, to simulate a Driver that has not been updated. `health_timeline` overlays health at `t` seconds into the loop and resets to `health` at each loop start; exactly one Driver in the fleet carries one. driver-demo itself is a simulator, not a Driver, and has no entry. Versions and serials here are visibly fake and never read from the Pi. What JSON Schema cannot express (info.driver equals the entry key, the reserved key `demo`, every `publishes` type has an entity scenario, `t` ordered and < loop_s, exactly one flapping Driver) is checked by schema/validate-demo.py.",
+  "description": "Envelope of the simulated Driver fleet, schema/demo/fleet.demo-fleet.json. One file declares every simulated Driver; it is named *.demo-fleet.json so the per-entity scenario glob (*.demo.json) never matches it, and schema/validate-demo.py reads it in a separate pass. Each entry in `drivers` is a complete Driver info (validated against driver-info.schema.json) plus the health to show; driver-demo publishes it retained under renewvan/demo/driver/<driver>/info and renewvan/demo/driver/<driver>/health, only while Demo mode is on, and clears both when it is switched off. A Driver with no `info` publishes health only, to simulate a Driver that has not been updated. `health_timeline` overlays health at `t` seconds into the loop and resets to `health` at each loop start; exactly one Driver in the fleet carries one. driver-demo itself is a simulator, not a Driver, and has no entry. Versions and serials here are visibly fake and never read from the Pi. What JSON Schema cannot express (info.driver equals the entry key, the reserved keys `demo` and `hub`, every `publishes` type has an entity scenario, `t` ordered and < loop_s, exactly one flapping Driver) is checked by schema/validate-demo.py.",
   "type": "object",
   "required": ["description", "loop_s", "drivers"],
   "additionalProperties": false,
@@ -26,8 +26,8 @@
         "properties": {
           "driver": {
             "type": "string",
-            "pattern": "^(?!driver-)(?!demo$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-            "description": "The Driver key: the <driver> segment of renewvan/demo/driver/<driver>/info and /health. Same slug rule as driver-info.schema.json, and the reserved key `demo` is rejected (it names the simulator, never a Driver; ADR 0039)."
+            "pattern": "^(?!driver-)(?!demo$)(?!hub$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "description": "The Driver key: the <driver> segment of renewvan/demo/driver/<driver>/info and /health. Same slug rule as driver-info.schema.json, and the reserved keys `demo` and `hub` are rejected (they name the simulator and the hub, never a Driver; ADR 0039)."
           },
           "info": {
             "type": "object",

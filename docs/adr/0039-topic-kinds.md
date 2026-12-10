@@ -50,7 +50,7 @@ This decides four things:
 - A Driver's own topics (info, health, Winter mode, raw input, anything else it owns): `renewvan/driver/<key>/…`. Its broker account writes `renewvan/driver/<key>/#` plus the entity topics it owns.
 - The Demo namespace mirrors the real layout one level down: `renewvan/demo/entity/…` and `renewvan/demo/driver/…`. `renewvan/demo/enabled[/set]` and `renewvan/demo/health` stay; driver-demo is the simulator, not a Driver.
 - **Reserved entity names:** `entity`, `driver`, `hub`, `demo`. `schema/validate-examples.sh` and `schema/validate-demo.py` fail on an entity schema named `entity`, `driver` or `hub`; `demo.schema.json` is the demo scenario envelope, so the name `demo` is already taken.
-- **Reserved Driver keys:** `demo` and `hub` stay rejected, to keep Driver keys apart from the simulator's and the hub's names in conversation and in the fleet. The slug rule does not change.
+- **Reserved Driver keys:** `demo` and `hub` are rejected (`hub` newly in the Driver info, Driver manifest and Demo fleet schemas; before only the fleet rejected it), to keep Driver keys apart from the simulator's and the hub's names in conversation and in the fleet. The slug rule does not change.
 - `contract` in the fleet is 2. A consumer built for contract 1 sees it is behind.
 
 ## Supersedes in part

@@ -11,8 +11,8 @@
   "properties": {
     "driver": {
       "type": "string",
-      "pattern": "^(?!driver-)(?!demo$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
-      "description": "The Driver's key; must equal the <driver> topic segment this payload is published under. A lowercase slug with no driver- prefix. The reserved key 'demo' is rejected: it names the simulator, never a Driver (ADR 0039)."
+      "pattern": "^(?!driver-)(?!demo$)(?!hub$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "The Driver's key; must equal the <driver> topic segment this payload is published under. A lowercase slug with no driver- prefix. The reserved keys 'demo' and 'hub' are rejected: they name the simulator and the hub, never a Driver (ADR 0039)."
     },
     "product": {
       "type": "string",
