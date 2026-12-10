@@ -34,6 +34,15 @@ and republishes the retained state. On every (re)connect it publishes the
 persisted value (default "auto"). It does not know which instances exist, so it
 only rejects payloads that are not a non-empty JSON string (ignored and logged).
 
+Starter battery: which battery instance with kind "starter" every client shows as the van's
+starter battery. The van has one, but several instances may measure it (ADR 0037):
+
+  renewvan/hub/starter-battery       (retained)      state, JSON string: "auto" or an instance id
+  renewvan/hub/starter-battery/set   (not retained)  command, same payload
+                                     (schema/hub-starter-battery.schema.json)
+
+Same lifecycle and the same shape-only check as the Primary battery.
+
 Entity icons: which icon every client draws an entity instance with. A presentation
 choice, so it lives here and never on the entity's own topics (ADR 0023). Shared, so
 no client may keep its own:
@@ -112,6 +121,7 @@ Configuration via environment (or /etc/renewvan/hub.env):
   MQTT_PASSWORD          default: (empty)
   POLL_INTERVAL          default: 30  (seconds)
   PRIMARY_BATTERY_PATH   default: /var/lib/renewvan-hub/primary-battery.json
+  STARTER_BATTERY_PATH   default: /var/lib/renewvan-hub/starter-battery.json
   ICONS_PATH             default: /var/lib/renewvan-hub/icons.json
   RELAY_GROUPS_PATH      default: /var/lib/renewvan-hub/relay-groups.json
   RELAY_GROUP_LIST_PATH  default: /var/lib/renewvan-hub/relay-group-list.json
@@ -152,6 +162,7 @@ DEFAULT_RELAY_GROUP_LIST = ["Lights", "Appliances", "USB", "Water", "Heating"]
 # the schema of its state, its default, and how a command merges into the state (none: a command
 # is the whole new state). The checks are compiled from the schema files themselves.
 PRIMARY_BATTERY = SharedSetting("primary-battery", read_schema("hub-primary-battery"), "auto")
+STARTER_BATTERY = SharedSetting("starter-battery", read_schema("hub-starter-battery"), "auto")
 ICONS = SharedSetting(
     "icons",
     read_schema("hub-icons"),
@@ -178,7 +189,15 @@ VAN = SharedSetting(
     merge=set_entry("field", "value"),
 )
 
-SETTINGS = (PRIMARY_BATTERY, ICONS, RELAY_GROUPS, RELAY_GROUP_LIST, RELAY_ORDER, VAN)
+SETTINGS = (
+    PRIMARY_BATTERY,
+    STARTER_BATTERY,
+    ICONS,
+    RELAY_GROUPS,
+    RELAY_GROUP_LIST,
+    RELAY_ORDER,
+    VAN,
+)
 _BY_SET_TOPIC = {setting.set_topic: setting for setting in SETTINGS}
 
 WINTER_MODE = WinterMode()
