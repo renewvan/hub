@@ -308,7 +308,7 @@ services:
   # `docker compose --profile vedirect up -d`.
   driver-vedirect:
     profiles: ["vedirect"]
-    image: ghcr.io/renewvan/driver-vedirect:v0.1.1
+    image: ghcr.io/renewvan/driver-vedirect:v0.2.0
     container_name: renewvan-vedirect
     restart: unless-stopped
     depends_on:
@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.40.0
+    image: ghcr.io/renewvan/dashboard:v0.42.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
