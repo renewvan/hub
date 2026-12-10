@@ -1,7 +1,7 @@
 {
   "entity": "battery",
   "id": "starter",
-  "description": "Starter battery, as an alternator charger's input reads it (ADR 0037). SYNTHETIC: follows the alternator charger scenario's input_voltage_v, rising while the engine runs.",
+  "description": "Starter battery, as an alternator charger's input reads it (ADR 0037). SYNTHETIC: sags below the driver's 12.4 V threshold and raises voltage_alarm low, then follows the alternator charger scenario's input_voltage_v, rising (and clearing the alarm) while the engine runs.",
   "loop_s": 120,
   "initial": {
     "driver": "venus",
@@ -11,7 +11,8 @@
     "voltage_alarm": "ok"
   },
   "timeline": [
-    { "t": 50, "set": { "voltage_v": 13.9 } },
+    { "t": 20, "set": { "voltage_v": 12.2, "voltage_alarm": "low" } },
+    { "t": 50, "set": { "voltage_v": 13.9, "voltage_alarm": "ok" } },
     { "t": 95, "set": { "voltage_v": 12.6 } }
   ]
 }
