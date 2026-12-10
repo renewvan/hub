@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/gps.schema.json",
   "title": "gps",
-  "description": "v0.1 device-model entity: position fix from a USB GPS/GLONASS/BeiDou (NMEA 0183) module, read directly by the renewvan/driver-gps driver (sensing, not a feed remap). Published under renewvan/gps/<id>/<property>. Every field is live -- republished on every poll (default 3s), no identity/startup-only fields. fix_quality/satellites_in_use/avg_snr_db are unconditional (avg_snr_db and satellites are absent only before the first GSV sentence is decoded); every position/motion field is present only once a fix is acquired (fix_quality != no_fix). satellites is one retained JSON array of every satellite the receiver reports in view (see docs/adr/0017-gps-satellites-as-one-retained-array.md).",
+  "description": "v0.1 device-model entity: position fix from a USB GPS/GLONASS/BeiDou (NMEA 0183) module, read directly by the renewvan/driver-gps driver (sensing, not a feed remap). Published under renewvan/gps/<id>/<property>. Every field is live -- republished on every poll (default 3s), no identity/startup-only fields. fix_quality/satellites_in_use/avg_snr_db are unconditional (avg_snr_db and satellites are absent only before the first GSV sentence is decoded); every position/motion field is published only while there is a fix (fix_quality != no_fix), and is never cleared when the fix is lost: latitude, longitude and fix_time are then the last known position (ADR 0038). satellites is one retained JSON array of every satellite the receiver reports in view (see docs/adr/0017-gps-satellites-as-one-retained-array.md).",
   "type": "object",
   "properties": {
     "driver": {
@@ -28,7 +28,7 @@
         "manual",
         "simulation"
       ],
-      "description": "Mapped from the GGA sentence's fix-quality field (0-8). 'no_fix' means no satellite lock yet -- every other field is absent in that state."
+      "description": "Mapped from the GGA sentence's fix-quality field (0-8). 'no_fix' means no satellite lock -- no position field is published in that state, and none is cleared: the last fix's latitude, longitude and fix_time stay retained as the last known position (ADR 0038)."
     },
     "satellites_in_use": {
       "type": "integer",
@@ -83,13 +83,13 @@
       "type": "number",
       "minimum": -90,
       "maximum": 90,
-      "description": "Decimal degrees, WGS84, positive north. Present only when fix_quality != no_fix."
+      "description": "Decimal degrees, WGS84, positive north. Published only while fix_quality != no_fix; retained, so after a fix is lost it stays on the bus as the last known position (ADR 0038)."
     },
     "longitude": {
       "type": "number",
       "minimum": -180,
       "maximum": 180,
-      "description": "Decimal degrees, WGS84, positive east. Present only when fix_quality != no_fix."
+      "description": "Decimal degrees, WGS84, positive east. Published only while fix_quality != no_fix; retained, so after a fix is lost it stays on the bus as the last known position (ADR 0038)."
     },
     "altitude_m": {
       "type": "number",
@@ -114,7 +114,7 @@
     "fix_time": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+00:00$",
-      "description": "UTC timestamp of the fix (RMC sentence's date+time fields), ISO-8601 with explicit +00:00 offset -- the GPS clock is always UTC, never localized. Present only when fix_quality != no_fix."
+      "description": "UTC timestamp of the fix (RMC sentence's date+time fields), ISO-8601 with explicit +00:00 offset -- the GPS clock is always UTC, never localized. Published only while fix_quality != no_fix; retained, so after a fix is lost it dates the last known position, and a consumer judges a position's age by it, never by when the message arrived (ADR 0038)."
     }
   },
   "required": ["fix_quality", "satellites_in_use"],
