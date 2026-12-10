@@ -130,7 +130,7 @@ services:
   # writes four-segment entity topics; demo ones have five). Nothing to start by hand. See
   # docs/demo-mode.md.
   driver-demo:
-    image: ghcr.io/renewvan/driver-demo:v0.8.0
+    image: ghcr.io/renewvan/driver-demo:v0.9.0
     container_name: renewvan-demo
     restart: unless-stopped
     depends_on:
@@ -308,7 +308,7 @@ services:
   # `docker compose --profile vedirect up -d`.
   driver-vedirect:
     profiles: ["vedirect"]
-    image: ghcr.io/renewvan/driver-vedirect:v0.2.0
+    image: ghcr.io/renewvan/driver-vedirect:v0.3.0
     container_name: renewvan-vedirect
     restart: unless-stopped
     depends_on:
@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.42.0
+    image: ghcr.io/renewvan/dashboard:v0.43.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
