@@ -4,21 +4,21 @@ A simulated van on the Renewvan bus, so the dashboard (and any other consumer) c
 
 ## Contract
 
-**A namespace inside the real root.** Demo data is published under `renewvan/demo/`, one level inside `renewvan/`, and never on a real entity topic. The property names, JSON encoding, retained flag and `<entity>/<id>/<property>` shape are identical to the real bus, so a consumer reads demo data with the same code and only adds the `demo/` segment. `demo` is not an entity domain, so nothing that recognises `renewvan/<domain>/<id>/<property>` can read a demo topic as a real entity. Reasons it is not published on the real entity topics:
+**A namespace inside the real root.** Demo data is published under `renewvan/demo/`, one level inside `renewvan/`, and never on a real entity topic. The property names, JSON encoding, retained flag and `<entity>/<id>/<property>` shape are identical to the real bus, so a consumer reads demo data with the same code and only adds the `demo/` segment. Under `demo/` it mirrors the real layout, `demo/entity/…` and `demo/driver/…` ([ADR 0039](adr/0039-topic-kinds.md)), so nothing that recognises `renewvan/entity/<domain>/<id>/<property>` can read a demo topic as a real entity. Reasons it is not published on the real entity topics:
 
 - Real drivers publish _retained_ topics there (ADR 0008: one source per entity id). Demo values would overwrite real state and outlive the demo.
 - The logger subscribes `renewvan/#`; fake readings must never reach InfluxDB.
 
-**Consequence of sharing the root.** Anything that subscribes `renewvan/#` (a plain `mosquitto_sub`, Grafana's MQTT source, the dashboard, the logger) also receives `renewvan/demo/#`. The logger is safe by construction: it only writes four-segment topics whose domain is an entity, and a demo entity topic has five segments (`renewvan/demo/<entity>/<id>/<property>`) while every other demo topic has `demo` in the domain slot. That is pinned by a regression test in `logger`. Any other consumer that writes or acts on bus data must skip the `demo/` segment itself.
+**Consequence of sharing the root.** Anything that subscribes `renewvan/#` (a plain `mosquitto_sub`, Grafana's MQTT source, the dashboard, the logger) also receives `renewvan/demo/#`. The logger is safe by construction: it only writes topics under `renewvan/entity/`, and every demo topic is under `renewvan/demo/`. That is pinned by a regression test in `logger`. Any other consumer that writes or acts on bus data must skip the `demo/` segment itself.
 
-| Topic                                    | Direction           | Payload                                                                                                         |
-| ---------------------------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `renewvan/demo/enabled/set`              | client → bus        | JSON `true` / `false`, not retained: the command                                                                |
-| `renewvan/demo/enabled`                  | `driver-demo` → bus | JSON `true` / `false`, retained: the shared state every client follows                                          |
-| `renewvan/demo/<entity>/<id>/<property>` | `driver-demo` → bus | same JSON value as `renewvan/<entity>/<id>/<property>`, retained, only while on; five segments                  |
-| `renewvan/demo/health`                   | `driver-demo` → bus | bare `online` / `offline` (not JSON-quoted; LWT), retained                                                      |
-| `renewvan/demo/<driver>/info`            | `driver-demo` → bus | Driver info JSON from the fleet file, retained, only while on; three segments; absent for a Driver with no info |
-| `renewvan/demo/<driver>/health`          | `driver-demo` → bus | bare `online` / `offline` per the fleet file, retained, only while on; cleared when switched off                |
+| Topic                                           | Direction           | Payload                                                                                          |
+| ----------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| `renewvan/demo/enabled/set`                     | client → bus        | JSON `true` / `false`, not retained: the command                                                 |
+| `renewvan/demo/enabled`                         | `driver-demo` → bus | JSON `true` / `false`, retained: the shared state every client follows                           |
+| `renewvan/demo/entity/<entity>/<id>/<property>` | `driver-demo` → bus | same JSON value as `renewvan/entity/<entity>/<id>/<property>`, retained, only while on           |
+| `renewvan/demo/health`                          | `driver-demo` → bus | bare `online` / `offline` (not JSON-quoted; LWT), retained                                       |
+| `renewvan/demo/driver/<driver>/info`            | `driver-demo` → bus | Driver info JSON from the fleet file, retained, only while on; absent for a Driver with no info  |
+| `renewvan/demo/driver/<driver>/health`          | `driver-demo` → bus | bare `online` / `offline` per the fleet file, retained, only while on; cleared when switched off |
 
 **One shared switch.** `enabled` / `enabled/set` follow the same `<topic>` / `<topic>/set` convention as the kiosk settings. Any client publishes the command; `driver-demo` applies it, republishes the retained state, and starts or clears the simulated van. Every dashboard follows the retained `enabled`, so toggling it in one client shows the demo in all of them, and it survives a reload and a `driver-demo` restart. A client never flips its own view: it asks, and the view changes when the bus reports the change. With no `driver-demo` running the command is never answered and the switch does nothing.
 
@@ -116,4 +116,4 @@ mosquitto_pub -t renewvan/demo/enabled/set -m false   # off
 mosquitto_sub -t renewvan/demo/enabled -v             # current shared state (retained)
 ```
 
-The demo `heater` is read-only like every Demo entity: it publishes `commands_enabled: false` and simulates no command topics. Demo ids can overlap real ids (ADR 0010), so no consumer may send a heater command (`renewvan/heater/<id>/set`) while Demo mode is on (ADR 0021).
+The demo `heater` is read-only like every Demo entity: it publishes `commands_enabled: false` and simulates no command topics. Demo ids can overlap real ids (ADR 0010), so no consumer may send a heater command (`renewvan/entity/heater/<id>/set`) while Demo mode is on (ADR 0021).

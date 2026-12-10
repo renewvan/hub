@@ -27,7 +27,7 @@
       "minLength": 1,
       "pattern": "^[^/#+\\s]+$",
       "not": { "enum": ["driver", "demo", "enabled", "health"] },
-      "description": "The topic id segment (renewvan/demo/<entity>/<id>/...). Never contains MQTT wildcards or `/`, and never one of the ids consumers treat specially: `driver` (liveness topics are dropped by id), or `demo`, `enabled`, `health` (the namespace's own control topics)."
+      "description": "The topic id segment (renewvan/demo/entity/<entity>/<id>/...). Never contains MQTT wildcards or `/`, and never one of the ids `driver`, `demo`, `enabled`, `health`: reserved when entity and Demo control topics shared one level, kept reserved after ADR 0039 removed that clash."
     },
     "description": { "type": "string", "minLength": 1 },
     "loop_s": { "type": "integer", "minimum": 1 },

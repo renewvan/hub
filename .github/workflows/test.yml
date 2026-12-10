@@ -22,3 +22,6 @@ jobs:
       # bin/ and docker/login/ are the deploy and login-gate tests; plugins/ and schema/ have
       # their own (the plugins stub paho/evdev, so no extra deps beyond jsonschema).
       - run: python -m pytest bin/ docker/login/ plugins/ schema/ -v --tb=short
+      # Schema examples, the publishes enum and the reserved topic-kind names (ADR 0039).
+      - run: ./schema/validate-examples.sh
+      - run: python schema/validate-demo.py

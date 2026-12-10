@@ -86,6 +86,15 @@ def test_reserved_key_demo_is_rejected(schema_copy: Path) -> None:
     assert "'demo'" in result.stdout
 
 
+@pytest.mark.parametrize("name", ["entity", "driver", "hub"])
+def test_reserved_entity_name_is_rejected(schema_copy: Path, name: str) -> None:
+    # `demo` is covered by demo.schema.json itself (the scenario envelope, never an entity).
+    shutil.copy(schema_copy / "tank.schema.json", schema_copy / f"{name}.schema.json")
+    result = run_validator(schema_copy)
+    assert result.returncode == 1
+    assert f"'{name}' is a reserved topic kind" in result.stdout
+
+
 def test_info_driver_key_must_match_entry_key(schema_copy: Path) -> None:
     edit_fleet(schema_copy, lambda f: driver(f, "tank")["info"].update(driver="tilt"))
     result = run_validator(schema_copy)

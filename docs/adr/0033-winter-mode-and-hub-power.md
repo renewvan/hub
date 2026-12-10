@@ -19,6 +19,8 @@ So **Winter mode** becomes an explicit state the user enters, and that channel b
 
 Added with the wire contract (hub#213). A lost command (a WiFi blip, the board offline) must not end with a halted Pi on a Hub power relay that is still on: Hub wake would only say `already-on`, nothing could restart the Pi short of cutting its power by hand, and every client would remember a Winter mode that never happened. So the board confirms:
 
+_(Superseded in part by [ADR 0039](0039-topic-kinds.md): the board topics are `renewvan/driver/<driver>/winter-mode[/set]`. The rest stands.)_
+
 | Topic                               | Retained | Payload                                    | Written by              |
 | ----------------------------------- | -------- | ------------------------------------------ | ----------------------- |
 | `renewvan/hub/winter-mode`          | yes      | boolean (`hub-winter-mode.schema.json`)    | Hub plugin (`hub`)      |

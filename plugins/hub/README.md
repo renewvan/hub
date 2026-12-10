@@ -4,28 +4,28 @@ Publishes the Pi's own local-network address and the hub's and dashboard's versi
 
 ## MQTT topics
 
-| Topic                               | Retained | Direction       |
-| ----------------------------------- | -------- | --------------- |
-| `renewvan/hub/status`               | yes      | plugin → bus    |
-| `renewvan/hub/primary-battery`      | yes      | plugin → bus    |
-| `renewvan/hub/primary-battery/set`  | no       | client → plugin |
-| `renewvan/hub/starter-battery`      | yes      | plugin → bus    |
-| `renewvan/hub/starter-battery/set`  | no       | client → plugin |
-| `renewvan/hub/icons`                | yes      | plugin → bus    |
-| `renewvan/hub/icons/set`            | no       | client → plugin |
-| `renewvan/hub/relay-groups`         | yes      | plugin → bus    |
-| `renewvan/hub/relay-groups/set`     | no       | client → plugin |
-| `renewvan/hub/relay-group-list`     | yes      | plugin → bus    |
-| `renewvan/hub/relay-group-list/set` | no       | client → plugin |
-| `renewvan/hub/relay-order`          | yes      | plugin → bus    |
-| `renewvan/hub/relay-order/set`      | no       | client → plugin |
-| `renewvan/hub/fleet`                | yes      | plugin → bus    |
-| `renewvan/hub/van`                  | yes      | plugin → bus    |
-| `renewvan/hub/van/set`              | no       | client → plugin |
-| `renewvan/hub/winter-mode`          | yes      | plugin → bus    |
-| `renewvan/hub/winter-mode/set`      | no       | client → plugin |
-| `renewvan/<driver>/winter-mode/set` | no       | plugin → board  |
-| `renewvan/<driver>/winter-mode`     | yes      | board → plugin  |
+| Topic                                      | Retained | Direction       |
+| ------------------------------------------ | -------- | --------------- |
+| `renewvan/hub/status`                      | yes      | plugin → bus    |
+| `renewvan/hub/primary-battery`             | yes      | plugin → bus    |
+| `renewvan/hub/primary-battery/set`         | no       | client → plugin |
+| `renewvan/hub/starter-battery`             | yes      | plugin → bus    |
+| `renewvan/hub/starter-battery/set`         | no       | client → plugin |
+| `renewvan/hub/icons`                       | yes      | plugin → bus    |
+| `renewvan/hub/icons/set`                   | no       | client → plugin |
+| `renewvan/hub/relay-groups`                | yes      | plugin → bus    |
+| `renewvan/hub/relay-groups/set`            | no       | client → plugin |
+| `renewvan/hub/relay-group-list`            | yes      | plugin → bus    |
+| `renewvan/hub/relay-group-list/set`        | no       | client → plugin |
+| `renewvan/hub/relay-order`                 | yes      | plugin → bus    |
+| `renewvan/hub/relay-order/set`             | no       | client → plugin |
+| `renewvan/hub/fleet`                       | yes      | plugin → bus    |
+| `renewvan/hub/van`                         | yes      | plugin → bus    |
+| `renewvan/hub/van/set`                     | no       | client → plugin |
+| `renewvan/hub/winter-mode`                 | yes      | plugin → bus    |
+| `renewvan/hub/winter-mode/set`             | no       | client → plugin |
+| `renewvan/driver/<driver>/winter-mode/set` | no       | plugin → board  |
+| `renewvan/driver/<driver>/winter-mode`     | yes      | board → plugin  |
 
 ### `renewvan/hub/status`
 
@@ -47,7 +47,7 @@ Publishes the Pi's own local-network address and the hub's and dashboard's versi
 | `version`           | string         | The hub release deployed on the Pi: `git describe --tags --always --dirty` of the checkout `bin/deploy.sh` ran from, or `dev` when none was stamped.                                  |
 | `dashboard_version` | string \| null | The dashboard (the kiosk's app) deployed on the Pi: the `ghcr.io/renewvan/dashboard` image tag in the `docker-compose.yml` `bin/deploy.sh` deployed, or `null` when none was stamped. |
 
-`ip` is the address the Pi uses to reach the network, found by asking the kernel which local address it would send from (a UDP socket is connected to a reserved test address; nothing is transmitted). That skips the Docker bridges and the Tailscale address, which are not where a phone or laptop on the van's network reaches the Pi. The Tailscale address is published separately on `renewvan/tailscale/status`.
+`ip` is the address the Pi uses to reach the network, found by asking the kernel which local address it would send from (a UDP socket is connected to a reserved test address; nothing is transmitted). That skips the Docker bridges and the Tailscale address, which are not where a phone or laptop on the van's network reaches the Pi. The Tailscale address is published separately on `renewvan/hub/tailscale/status`.
 
 `version` is never read from a file you edit. `bin/deploy.sh` writes it to `/opt/renewvan/plugins/hub/VERSION` after syncing the plugin, because the Pi has no `.git`. A tagged clean checkout reads `v0.4.0`; commits past a tag read `v0.4.0-3-g6a77a25`; an untagged tree reads a bare commit hash; uncommitted changes append `-dirty`. A Pi deployed before this existed, or a plugin run from a checkout, publishes `dev`. Same convention as a Driver's `version` (`docs/authoring-a-driver.md`).
 
@@ -62,10 +62,10 @@ Which Drivers the van has, and the bus contract version, so a consumer can settl
 **Payload** (JSON, `schema/hub-fleet.schema.json`): `contract` (integer ≥ 1) and `drivers` (sorted Driver keys; the reserved keys `demo` and `hub` never appear).
 
 ```json
-{ "contract": 1, "drivers": ["esp32-front", "tank", "venus"] }
+{ "contract": 2, "drivers": ["esp32-front", "tank", "venus"] }
 ```
 
-The plugin subscribes to `renewvan/+/info`, rebuilds the set from the retained replay on every (re)connect, publishes a moment after the replay has been collected (never an empty fleet before it), and republishes on every change — a live empty payload on an info topic drops the Driver at once. The Demo namespace is out of scope: demo Driver infos sit one segment deeper (`renewvan/demo/<driver>/info`).
+The plugin subscribes to `renewvan/driver/+/info`, rebuilds the set from the retained replay on every (re)connect, publishes a moment after the replay has been collected (never an empty fleet before it), and republishes on every change — a live empty payload on an info topic drops the Driver at once. The Demo namespace is out of scope: demo Driver infos sit under `renewvan/demo/driver/<driver>/info`, outside `renewvan/driver/+/info`.
 
 ### Shared settings
 
@@ -101,7 +101,7 @@ Everything else is as for `renewvan/hub/primary-battery`: changed through `renew
 
 Which icon every client draws an entity instance with. An icon is a presentation choice, so it is a shared setting here and never a property of the entity (`docs/adr/0023-entity-icons-are-a-shared-hub-setting.md`): the kiosk, a phone and a laptop read the same map, and no Driver has to know a dashboard's icon vocabulary.
 
-**Payload** (JSON object, `schema/hub-icons.schema.json`): each key is `<entity>/<id>`, the entity domain and instance id of `renewvan/<entity>/<id>/...`; each value is a lucide component name (PascalCase, letters and digits only).
+**Payload** (JSON object, `schema/hub-icons.schema.json`): each key is `<entity>/<id>`, the entity domain and instance id of `renewvan/entity/<entity>/<id>/...`; each value is a lucide component name (PascalCase, letters and digits only).
 
 ```json
 { "temperature/outdoor": "Park", "tank/fresh": "Droplet", "relay/relay-x8-01": "Lightbulb" }
@@ -126,7 +126,7 @@ The plugin persists the whole map and republishes it retained on `renewvan/hub/i
 
 Which group (Lights, Appliances, USB, ...) every client files a relay channel under. A grouping is a presentation choice, so it is a shared setting here and never a property of the relay (`docs/adr/0028-relay-groups-are-a-shared-hub-setting.md`): the kiosk, a phone and a laptop read the same map, and the relay Driver never learns what a channel switches.
 
-**Payload** (JSON object, `schema/hub-relay-groups.schema.json`): each key is a relay id, the `<id>` of `renewvan/relay/<id>/...`; each value is a group name of 1 to 32 characters with no leading or trailing whitespace.
+**Payload** (JSON object, `schema/hub-relay-groups.schema.json`): each key is a relay id, the `<id>` of `renewvan/entity/relay/<id>/...`; each value is a group name of 1 to 32 characters with no leading or trailing whitespace.
 
 ```json
 { "relay-x8-01": "Lights", "relay-x8-04": "USB" }
@@ -211,8 +211,8 @@ Hub power board cuts its power ([ADR 0033](../../docs/adr/0033-winter-mode-and-h
 
 1. Refused, with `false` republished so the client gets an answer, in Demo mode, while any heater's
    `phase` is not `off`, or unless exactly one Driver info announces `hub_power`.
-2. The plugin sends that board `renewvan/<driver>/winter-mode/set` `true` and waits 10 s for the
-   board's **live** `true` on `renewvan/<driver>/winter-mode` (a retained one could be left from an
+2. The plugin sends that board `renewvan/driver/<driver>/winter-mode/set` `true` and waits 10 s for the
+   board's **live** `true` on `renewvan/driver/<driver>/winter-mode` (a retained one could be left from an
    earlier winter).
 3. Confirmed: it publishes `renewvan/hub/winter-mode` `true` and runs `systemctl poweroff` a second
    later. Not confirmed: it publishes `false` and stays up, because a halted Pi on a Hub power relay

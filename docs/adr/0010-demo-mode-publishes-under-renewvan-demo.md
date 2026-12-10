@@ -8,6 +8,8 @@ Demo mode is a simulated van published on the Renewvan bus by a dedicated `node-
 
 It is modelled on Venus OS's Demo mode (`Settings → General → Demo mode`, setting `/Settings/Gui/DemoMode`, with the scenarios ESS / Boat-Motorhome 1 / Boat-Motorhome 2). Venus implements it with `victronenergy/dbus-recorder`'s `play.py`, which replays a recording (CSV/pickle of real services' D-Bus values) under the **same** D-Bus service names the real hardware uses, loops it, and resets to the recording's initial state at the end of each loop. Its `startdemo.sh` first stops the real serial, VE.Direct and GPS services so the replay does not collide with live sources.
 
+_(Superseded in part by [ADR 0039](0039-topic-kinds.md): demo entities now sit at `renewvan/demo/entity/<entity>/<id>/<property>` and the demo fleet at `renewvan/demo/driver/…`, so no rule here relies on segment counts. The rest stands.)_
+
 Concretely, this change:
 
 - Added the `renewvan/demo/<entity>/<id>/<property>` namespace: same property names, same `json.dumps(value)` payload, retained, qos 1, and `renewvan/demo/health` (`online`/`offline`, LWT, retained). A consumer reads demo data with the same code and swaps only the root.

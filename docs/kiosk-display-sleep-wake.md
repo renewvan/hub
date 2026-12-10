@@ -10,13 +10,13 @@ Both the command and state topics share the [`kiosk-display-power`
 schema](../schema/kiosk-display-power.schema.json): a plain JSON string,
 either `"on"` or `"off"`.
 
-| Topic                              | Direction                | Retained | Description                                                                                                                                        |
-| ---------------------------------- | ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `renewvan/kiosk/display/power`     | kiosk plugin → consumers | **yes**  | Current display power state, published after each successful command execution. Initialised from the live backlight `bl_power` reading on startup. |
-| `renewvan/kiosk/display/power/set` | dashboard → kiosk plugin | no       | Command: `"on"` or `"off"`. The kiosk plugin executes the OS-level call and publishes the result to the state topic only on success.               |
+| Topic                                  | Direction                | Retained | Description                                                                                                                                        |
+| -------------------------------------- | ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `renewvan/hub/kiosk/display/power`     | kiosk plugin → consumers | **yes**  | Current display power state, published after each successful command execution. Initialised from the live backlight `bl_power` reading on startup. |
+| `renewvan/hub/kiosk/display/power/set` | dashboard → kiosk plugin | no       | Command: `"on"` or `"off"`. The kiosk plugin executes the OS-level call and publishes the result to the state topic only on success.               |
 
-The `kiosk` segment is a new domain on the Renewvan bus, sitting alongside
-`tank`, `battery`, and `relay`. The `display/power` leaf is the only topic
+The kiosk plugin publishes under `renewvan/hub/kiosk/`, inside the hub topic kind
+([ADR 0039](adr/0039-topic-kinds.md)), not as an entity. The `display/power` leaf is the only topic
 defined so far; the namespace is reserved for future kiosk-specific topics.
 
 ## Kiosk plugin (`plugins/kiosk`, systemd service `renewvan-kiosk`)
@@ -28,7 +28,7 @@ container). Deployed as a systemd service.
 
 ### Responsibilities
 
-- Subscribe to `renewvan/kiosk/display/power/set`.
+- Subscribe to `renewvan/hub/kiosk/display/power/set`.
 - On `"off"`: write `1` to the backlight's `bl_power`; publish `"off"`
   retained on success.
 - On `"on"`: write `0` to `bl_power`; publish `"on"` retained on success.
@@ -95,7 +95,7 @@ alternative mechanism would be needed.
   the existing touch-to-wake evdev monitor as the idle clock. Manual
   sleep/wake remains available regardless.
 - **Remote-sleep-allowed gate — added, then removed.** A device-enforced
-  toggle (`renewvan/kiosk/display/remote-sleep-allowed`, default `true`)
+  toggle (`renewvan/hub/kiosk/display/remote-sleep-allowed`, default `true`)
   originally let a user disable _remote_ (dashboard/MQTT) sleep commands
   while the host itself could always be put to sleep by whoever has shell
   access. Removed once two things were true at the same time: (1) `"off"`
@@ -109,7 +109,7 @@ alternative mechanism would be needed.
   meant the gate was never a real protection even before that.
   `power/set` now applies unconditionally, same as waking always did.
 - **Brightness joins the same `display/*` topic family.** A
-  `renewvan/kiosk/display/brightness` setting (0–100, normalized) was
+  `renewvan/hub/kiosk/display/brightness` setting (0–100, normalized) was
   added alongside power — see `plugins/kiosk/README.md` for the full
   current topic table, which supersedes this document's topic list above
   (written before brightness/gate/auto-sleep existed).
