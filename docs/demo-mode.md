@@ -117,3 +117,7 @@ mosquitto_sub -t renewvan/demo/enabled -v             # current shared state (re
 ```
 
 The demo `heater` is read-only like every Demo entity: it publishes `commands_enabled: false` and simulates no command topics. Demo ids can overlap real ids (ADR 0010), so no consumer may send a heater command (`renewvan/entity/heater/<id>/set`) while Demo mode is on (ADR 0021).
+
+### Standalone on TrueNAS
+
+[`deploy/truenas/renewvan-demo.yaml`](../deploy/truenas/renewvan-demo.yaml) is a TrueNAS SCALE custom app (Install via YAML) with only the broker, the dashboard and `driver-demo`, Demo mode on by default: a Demo instance on a home server, no van hardware or secrets needed.

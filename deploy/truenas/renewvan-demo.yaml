@@ -1,0 +1,85 @@
+# Renewvan Demo instance as a TrueNAS SCALE 25.10 (Goldeye) custom app: the broker, the dashboard
+# and the simulated van (driver-demo), with Demo mode on by default. No hardware, no secrets, no
+# history (InfluxDB/Grafana are left out, so history charts stay empty).
+#
+# Install: Apps -> Discover Apps -> (three dots) Install via YAML, name it `renewvan`, paste this
+# file. Then open http://<truenas-ip>:30080.
+#
+# Images are pinned like docker-compose.yml; bump them together with it.
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.1.2-alpine@sha256:860aeb5d63ce509508f6dcfb2bc8a1c1dd2bc60555b562b45ce90e52d8dabb0f
+    restart: unless-stopped
+    user: "1883:1883"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # No published ports: only the dashboard's /mqtt proxy (same compose network) reaches it.
+    configs:
+      - source: mosquitto-conf
+        target: /mosquitto/config/mosquitto.conf
+    volumes:
+      # Keeps retained state, including the Demo mode switch, across app restarts.
+      - mosquitto-data:/mosquitto/data
+
+  # Demo on by default: on first start, set the retained `renewvan/demo/enabled` to true. Once the
+  # flag exists (true, or false after you switch Demo mode off in Settings) it is left alone.
+  # Runs before driver-demo, which reads the retained flag at boot.
+  demo-default-on:
+    image: eclipse-mosquitto:2.1.2-alpine@sha256:860aeb5d63ce509508f6dcfb2bc8a1c1dd2bc60555b562b45ce90e52d8dabb0f
+    restart: "no"
+    depends_on:
+      - mosquitto
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until mosquitto_pub -h mosquitto -t truenas/ready -n 2>/dev/null; do sleep 1; done
+        if [ -z "$$(mosquitto_sub -h mosquitto -t renewvan/demo/enabled -C 1 -W 2 2>/dev/null)" ]; then
+          mosquitto_pub -h mosquitto -r -t renewvan/demo/enabled -m true
+        fi
+
+  driver-demo:
+    image: ghcr.io/renewvan/driver-demo:v0.11.0
+    restart: unless-stopped
+    depends_on:
+      demo-default-on:
+        condition: service_completed_successfully
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PORT: "1883"
+
+  dashboard:
+    image: ghcr.io/renewvan/dashboard:v0.47.0
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    ports:
+      - "30080:80"
+    environment:
+      # A path: the browser connects back to this page's own host, and the image's nginx proxies
+      # /mqtt to mosquitto:9001.
+      VITE_MQTT_WS_URL: /mqtt
+      # No InfluxDB here, but the image's nginx template needs the variable defined or nginx won't start.
+      INFLUXDB_DASHBOARD_TOKEN: ""
+
+configs:
+  mosquitto-conf:
+    content: |
+      listener 1883
+      protocol mqtt
+      listener 9001
+      protocol websockets
+      allow_anonymous true
+      persistence true
+      persistence_location /mosquitto/data/
+      log_dest stdout
+      max_connections 100
+      message_size_limit 1048576
+
+volumes:
+  mosquitto-data:
