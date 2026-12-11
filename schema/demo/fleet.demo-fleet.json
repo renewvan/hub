@@ -8,10 +8,9 @@
       "info": {
         "driver": "venus",
         "product": "Venus OS bridge",
-        "source": "Victron Venus OS MQTT feed",
         "publishes": ["battery", "solar", "charger"],
         "manufacturer": "renewvan",
-        "homepage": "https://github.com/renewvan/driver-venus",
+        "source": "https://github.com/renewvan/driver-venus",
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"
       }
@@ -22,10 +21,9 @@
       "info": {
         "driver": "wattcycle",
         "product": "WattCycle JBD BMS battery driver",
-        "source": "JBD/DH04 BMS over BLE (BlueZ)",
         "publishes": ["battery"],
         "manufacturer": "renewvan",
-        "homepage": "https://github.com/renewvan/driver-wattcycle",
+        "source": "https://github.com/renewvan/driver-wattcycle",
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"
       }
@@ -36,7 +34,7 @@
       "info": {
         "driver": "tank",
         "product": "Tank level driver",
-        "source": "ADS1115 resistive sender",
+        "source": "https://github.com/renewvan/driver-tank",
         "publishes": ["tank"],
         "version": "dev",
         "board_serial": "DEMO0000000000A1"
@@ -48,7 +46,7 @@
       "info": {
         "driver": "temperature",
         "product": "Temperature driver",
-        "source": "1-Wire DS18B20 probes and the Pi SoC thermal zone",
+        "source": "https://github.com/renewvan/driver-temperature",
         "publishes": ["temperature"],
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"
@@ -64,7 +62,7 @@
       "info": {
         "driver": "tilt",
         "product": "Tilt driver",
-        "source": "GY-521 / MPU-6050 accelerometer",
+        "source": "https://github.com/renewvan/driver-tilt",
         "publishes": ["tilt"],
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"
@@ -76,7 +74,7 @@
       "info": {
         "driver": "esp32-demo",
         "product": "ESP32 relay board (simulated)",
-        "source": "ESP32-WROOM-E",
+        "source": "https://github.com/renewvan/driver-esp32",
         "publishes": ["relay"],
         "version": "v0.0.0-demo",
         "board_serial": "DE:AD:BE:EF:00:01",
@@ -90,7 +88,7 @@
       "info": {
         "driver": "autoterm",
         "product": "Diesel heater driver",
-        "source": "Autoterm AIR 2D over UART",
+        "source": "https://github.com/renewvan/driver-autoterm",
         "publishes": ["heater"],
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"
@@ -106,7 +104,7 @@
       "info": {
         "driver": "router",
         "product": "Router driver",
-        "source": "Router vendor push feed",
+        "source": "https://github.com/renewvan/driver-router",
         "publishes": ["router"],
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"

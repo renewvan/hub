@@ -1,7 +1,7 @@
 {
   "driver": "venus",
   "product": "Venus OS bridge",
-  "source": "Victron Venus OS MQTT feed",
+  "source": "https://github.com/renewvan/driver-venus",
   "publishes": ["battery"],
   "version": "v0.8.0"
 }

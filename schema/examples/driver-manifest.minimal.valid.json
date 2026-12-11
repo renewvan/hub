@@ -1,6 +1,6 @@
 {
   "driver": "tank",
   "product": "Tank level driver",
-  "source": "ADS1115 resistive sender",
+  "source": "https://github.com/renewvan/driver-tank",
   "publishes": ["tank"]
 }

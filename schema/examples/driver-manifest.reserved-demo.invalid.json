@@ -1,6 +1,6 @@
 {
   "driver": "demo",
   "product": "Simulated van",
-  "source": "Demo scenarios",
+  "source": "https://github.com/renewvan/driver-demo",
   "publishes": ["battery"]
 }
