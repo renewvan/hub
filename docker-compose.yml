@@ -130,7 +130,7 @@ services:
   # writes four-segment entity topics; demo ones have five). Nothing to start by hand. See
   # docs/demo-mode.md.
   driver-demo:
-    image: ghcr.io/renewvan/driver-demo:v0.10.0
+    image: ghcr.io/renewvan/driver-demo:v0.11.0
     container_name: renewvan-demo
     restart: unless-stopped
     depends_on:
@@ -156,7 +156,7 @@ services:
   # `docker compose --profile gps up -d`.
   driver-gps:
     profiles: ["gps"]
-    image: ghcr.io/renewvan/driver-gps:v0.7.0
+    image: ghcr.io/renewvan/driver-gps:v0.8.0
     container_name: renewvan-gps
     restart: unless-stopped
     depends_on:
@@ -186,7 +186,7 @@ services:
   # adapter, use `docker compose --profile autoterm up -d`.
   driver-autoterm:
     profiles: ["autoterm"]
-    image: ghcr.io/renewvan/driver-autoterm:v0.8.0
+    image: ghcr.io/renewvan/driver-autoterm:v0.9.0
     container_name: renewvan-autoterm
     restart: unless-stopped
     depends_on:
@@ -206,7 +206,7 @@ services:
   # feed on renewvan/driver/router/raw/<id>, republishes normalized retained
   # fields.
   driver-router:
-    image: ghcr.io/renewvan/driver-router:v0.5.0
+    image: ghcr.io/renewvan/driver-router:v0.6.0
     container_name: renewvan-router
     restart: unless-stopped
     depends_on:
@@ -223,7 +223,7 @@ services:
   # Needs I2C device passthrough for the ADS1115; layered config.ini
   # override lives on the bind-mounted host path below.
   driver-tank:
-    image: ghcr.io/renewvan/driver-tank:v0.12.0
+    image: ghcr.io/renewvan/driver-tank:v0.13.0
     container_name: renewvan-tank
     restart: unless-stopped
     depends_on:
@@ -252,7 +252,7 @@ services:
   # /app/state is writable and persistent: name/unit edits from the dashboard
   # live there.
   driver-temperature:
-    image: ghcr.io/renewvan/driver-temperature:v0.5.0
+    image: ghcr.io/renewvan/driver-temperature:v0.6.0
     container_name: renewvan-temperature
     restart: unless-stopped
     depends_on:
@@ -277,7 +277,7 @@ services:
   # persistent: the install level zero (set from renewvan/entity/tilt/<id>/level_zero/set)
   # lives there and is lost on a container recreate if it isn't a mounted volume.
   driver-tilt:
-    image: ghcr.io/renewvan/driver-tilt:v0.5.0
+    image: ghcr.io/renewvan/driver-tilt:v0.6.0
     container_name: renewvan-tilt
     restart: unless-stopped
     depends_on:
@@ -308,7 +308,7 @@ services:
   # `docker compose --profile vedirect up -d`.
   driver-vedirect:
     profiles: ["vedirect"]
-    image: ghcr.io/renewvan/driver-vedirect:v0.4.0
+    image: ghcr.io/renewvan/driver-vedirect:v0.5.0
     container_name: renewvan-vedirect
     restart: unless-stopped
     depends_on:
@@ -358,7 +358,7 @@ services:
   # `docker compose --profile venus up -d`.
   # driver-venus:
   #   profiles: ["venus"]
-  #   image: ghcr.io/renewvan/driver-venus:v0.9.0
+  #   image: ghcr.io/renewvan/driver-venus:v0.10.0
   #   container_name: renewvan-venus
   #   restart: unless-stopped
   #   depends_on:
@@ -386,7 +386,7 @@ services:
   # `docker compose up -d` use `docker compose --profile wattcycle up -d`.
   driver-wattcycle:
     profiles: ["wattcycle"]
-    image: ghcr.io/renewvan/driver-wattcycle:v0.5.0
+    image: ghcr.io/renewvan/driver-wattcycle:v0.6.0
     container_name: renewvan-wattcycle
     restart: unless-stopped
     depends_on:
@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.46.0
+    image: ghcr.io/renewvan/dashboard:v0.47.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
