@@ -16,10 +16,9 @@ At the root of your Driver repo. It is the single source of the static fields.
 {
   "driver": "venus",
   "product": "Venus OS bridge",
-  "source": "Victron Venus OS MQTT feed",
   "publishes": ["battery", "solar", "charger"],
   "manufacturer": "renewvan",
-  "homepage": "https://github.com/renewvan/driver-venus"
+  "source": "https://github.com/renewvan/driver-venus"
 }
 ```
 
@@ -27,10 +26,9 @@ At the root of your Driver repo. It is the single source of the static fields.
 | -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `driver`       | yes      | Lowercase slug starting with a letter (letters, digits, single hyphens), no `driver-` prefix (repo `driver-venus` is driver `venus`; repo `driver-esp32` is the exception: one Driver per board, `esp32-<name>`; its firmware variants, such as `esp32-16x-relay`, only select the firmware and are not keys, ADR 0027). Must equal the topic segment you publish under. `demo` and `hub` are reserved and are rejected. |
 | `product`      | yes      | Human name, non-empty. Shown as the Driver's title.                                                                                                                                                                                                                                                                                                                                                                      |
-| `source`       | yes      | What you read: the hardware or feed. Non-empty.                                                                                                                                                                                                                                                                                                                                                                          |
 | `publishes`    | yes      | Non-empty, unique list of entity types from the `publishes` enum in the schema (one value per entity schema under `schema/`).                                                                                                                                                                                                                                                                                            |
 | `manufacturer` | no       | Non-empty when present. Consumers show `renewvan` when info exists without one.                                                                                                                                                                                                                                                                                                                                          |
-| `homepage`     | no       | An `http://` or `https://` URL.                                                                                                                                                                                                                                                                                                                                                                                          |
+| `source`       | yes      | Where the Driver's code lives: an `http://` or `https://` URL, normally its repo.                                                                                                                                                                                                                                                                                                                                        |
 
 **`version` and `board_serial` are forbidden in the manifest** (the schema rejects them). A hand-edited version could disagree with the release; the serial belongs to whichever Host the Driver lands on.
 

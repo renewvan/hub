@@ -1,7 +1,7 @@
 {
   "driver": "esp32",
   "product": "ESP32-WROOM-E 16-channel relay board",
-  "source": "ESP32-WROOM-E",
+  "source": "https://github.com/renewvan/driver-esp32",
   "publishes": ["relay"],
   "version": "v0.3.1",
   "ip": "fe80::1"
