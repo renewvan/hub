@@ -532,9 +532,9 @@ services:
     restart: unless-stopped
     network_mode: host
     environment:
-      # The camera's van-LAN address; seeded into .env by bin/deploy.sh so a camera
+      # The cameras' van-LAN addresses; seeded into .env by bin/deploy.sh so a camera
       # DHCP change is a .env edit, not a repo change.
-      CAMERA_HOST: ${CAMERA_HOST:?set CAMERA_HOST to the camera's van-LAN address}
+      WS01_HOST: ${WS01_HOST:?set WS01_HOST to the WS01 camera's van-LAN address}
       GP5_HOST: ${GP5_HOST:?set GP5_HOST to the GP5 camera's van-LAN address}
     volumes:
       - ./docker/go2rtc.yaml:/config/go2rtc.yaml:ro
