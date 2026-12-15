@@ -178,7 +178,6 @@ grep -q '^VEDIRECT_CONFIG_PATH=' .env || echo 'VEDIRECT_CONFIG_PATH=/etc/renewva
 # Same for the dashboard's Basemap path.
 grep -q '^DASHBOARD_BASEMAP_PATH=' .env || echo 'DASHBOARD_BASEMAP_PATH=/etc/renewvan/dashboard/basemap.pmtiles' >> .env
 # Same for the video stack's camera addresses (go2rtc reads them through compose).
-# One-off: the WS01 address was CAMERA_HOST before the GP5 joined; keep its value.
 grep -q '^WS01_HOST=' .env || sed -i 's/^CAMERA_HOST=/WS01_HOST=/' .env
 grep -q '^WS01_HOST=' .env || echo 'WS01_HOST=192.168.10.123' >> .env
 grep -q '^GP5_HOST=' .env || echo 'GP5_HOST=192.168.10.118' >> .env
