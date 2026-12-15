@@ -179,6 +179,7 @@ grep -q '^VEDIRECT_CONFIG_PATH=' .env || echo 'VEDIRECT_CONFIG_PATH=/etc/renewva
 grep -q '^DASHBOARD_BASEMAP_PATH=' .env || echo 'DASHBOARD_BASEMAP_PATH=/etc/renewvan/dashboard/basemap.pmtiles' >> .env
 # Same for the video stack's camera address (go2rtc reads it through compose).
 grep -q '^CAMERA_HOST=' .env || echo 'CAMERA_HOST=192.168.10.123' >> .env
+grep -q '^GP5_HOST=' .env || echo 'GP5_HOST=192.168.10.118' >> .env
 
 # The Basemap is bind-mounted as a single file. If the source is missing Docker creates a
 # root-owned *directory* there and nginx answers 301 instead of serving the file. Create an
