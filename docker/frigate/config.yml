@@ -40,6 +40,16 @@ cameras:
       width: 640
       height: 360
       fps: 2 # CPU inference (180-400 ms) cannot sustain Frigate's default 5
+    objects:
+      filters:
+        person:
+          mask:
+            # The dashcam/mirror unit at the top of the windscreen scores ~0.7 as a stationary
+            # "person". A box is dropped when its bottom centre falls here; people on the road
+            # stand lower in the frame (y > 0.5).
+            dashcam:
+              friendly_name: Dashcam and mirror
+              coordinates: "0.550,0.000,0.800,0.000,0.800,0.400,0.550,0.400"
 
 objects:
   track: [person]
