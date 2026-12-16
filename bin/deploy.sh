@@ -80,7 +80,7 @@ ssh "${HOST}" bash -s <<REMOTE
 set -euo pipefail
 cd "${REMOTE_DIR}"
 
-mkdir -p /etc/renewvan/mosquitto /etc/renewvan/tank /etc/renewvan/gps /etc/renewvan/temperature/state /etc/renewvan/tilt/state /etc/renewvan/dashboard /etc/renewvan/wattcycle /etc/renewvan/autoterm /etc/renewvan/vedirect
+mkdir -p /etc/renewvan/mosquitto /etc/renewvan/tank /etc/renewvan/gps /etc/renewvan/temperature/state /etc/renewvan/tilt/state /etc/renewvan/dashboard /etc/renewvan/wattcycle /etc/renewvan/autoterm /etc/renewvan/vedirect /etc/renewvan/camera
 
 # plugin/kiosk: create venv (Bookworm externally-managed Python) and install deps
 # (root-owned, like the plugin code that imports it)
@@ -118,6 +118,7 @@ if [[ ! -f .env ]]; then
   sed -i 's|^TEMPERATURE_STATE_PATH=.*|TEMPERATURE_STATE_PATH=/etc/renewvan/temperature/state|' .env
   sed -i 's|^TILT_CONFIG_PATH=.*|TILT_CONFIG_PATH=/etc/renewvan/tilt/config.ini|' .env
   sed -i 's|^TILT_STATE_PATH=.*|TILT_STATE_PATH=/etc/renewvan/tilt/state|' .env
+  sed -i 's|^CAMERA_CONFIG_PATH=.*|CAMERA_CONFIG_PATH=/etc/renewvan/camera/config.ini|' .env
   sed -i 's|^WATTCYCLE_CONFIG_PATH=.*|WATTCYCLE_CONFIG_PATH=/etc/renewvan/wattcycle/config.ini|' .env
   sed -i 's|^AUTOTERM_CONFIG_PATH=.*|AUTOTERM_CONFIG_PATH=/etc/renewvan/autoterm/config.ini|' .env
   sed -i 's|^VEDIRECT_CONFIG_PATH=.*|VEDIRECT_CONFIG_PATH=/etc/renewvan/vedirect/config.ini|' .env
@@ -169,6 +170,8 @@ grep -q '^TEMPERATURE_STATE_PATH=' .env || echo 'TEMPERATURE_STATE_PATH=/etc/ren
 # Same for driver-tilt's keys.
 grep -q '^TILT_CONFIG_PATH=' .env || echo 'TILT_CONFIG_PATH=/etc/renewvan/tilt/config.ini' >> .env
 grep -q '^TILT_STATE_PATH=' .env || echo 'TILT_STATE_PATH=/etc/renewvan/tilt/state' >> .env
+# Same for driver-camera's key.
+grep -q '^CAMERA_CONFIG_PATH=' .env || echo 'CAMERA_CONFIG_PATH=/etc/renewvan/camera/config.ini' >> .env
 # Same for driver-wattcycle's key.
 grep -q '^WATTCYCLE_CONFIG_PATH=' .env || echo 'WATTCYCLE_CONFIG_PATH=/etc/renewvan/wattcycle/config.ini' >> .env
 # Same for driver-autoterm's key.
@@ -235,6 +238,11 @@ fi
 if [[ ! -f /etc/renewvan/tilt/config.ini ]]; then
   echo "Seeding /etc/renewvan/tilt/config.ini from the repo default (sets [mqtt] host = mosquitto, state_dir, and the face-down axis mapping; edit axis_* to match how the GY-521 is mounted)."
   cp docker/tilt/config.ini.default /etc/renewvan/tilt/config.ini
+fi
+
+if [[ ! -f /etc/renewvan/camera/config.ini ]]; then
+  echo "Seeding /etc/renewvan/camera/config.ini from the repo default (sets [mqtt] host = mosquitto; optional camera names go there)."
+  cp docker/camera/config.ini.default /etc/renewvan/camera/config.ini
 fi
 
 if [[ ! -f /etc/renewvan/tank/config.ini ]]; then
