@@ -562,7 +562,7 @@ services:
   # DESCRIBE on go2rtc's restream, reached on the host (go2rtc uses host networking) with the RTSP login.
   # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
   driver-camera:
-    image: ghcr.io/renewvan/driver-camera:v0.1.0
+    image: ghcr.io/renewvan/driver-camera:v0.1.1
     container_name: renewvan-camera
     restart: unless-stopped
     depends_on:
