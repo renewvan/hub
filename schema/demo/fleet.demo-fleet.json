@@ -109,6 +109,18 @@
         "version": "v0.0.0-demo",
         "board_serial": "DEMO0000000000A1"
       }
+    },
+    {
+      "driver": "camera",
+      "health": "online",
+      "info": {
+        "driver": "camera",
+        "product": "Camera driver",
+        "source": "https://github.com/renewvan/driver-camera",
+        "publishes": ["camera"],
+        "version": "v0.0.0-demo",
+        "board_serial": "DEMO0000000000A1"
+      }
     }
   ]
 }

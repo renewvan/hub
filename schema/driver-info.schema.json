@@ -27,6 +27,7 @@
         "type": "string",
         "enum": [
           "battery",
+          "camera",
           "charger",
           "gps",
           "heater",
