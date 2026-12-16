@@ -190,6 +190,10 @@ if is_example_value "$(get LOGIN_PASSWORD_HASH)"; then
   set_var LOGIN_USER "${LOGIN_USER_NAME}"
   note LOGIN_PASSWORD_HASH
 fi
+if is_example_value "$(get GO2RTC_RTSP_PASSWORD)"; then
+  set_var GO2RTC_RTSP_PASSWORD "$(gen 16)"
+  note GO2RTC_RTSP_PASSWORD
+fi
 if is_example_value "$(get LOGIN_SESSION_SECRET)"; then
   set_var LOGIN_SESSION_SECRET "$(gen 32)"
   note LOGIN_SESSION_SECRET
