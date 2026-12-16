@@ -627,7 +627,7 @@ services:
   # Self-hosted push for the phones (docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md):
   # the notifier publishes every alert to the `alerts` topic and the phones subscribe to it, over the van LAN or
   # Tailscale. Its own port, not under Caddy: a phone's background stream needs no browser login. Deny-all, two
-  # token-only accounts (bin/ensure-secrets.sh generates the tokens): `notifier` may only publish, `phone` may
+  # accounts (bin/ensure-secrets.sh generates their secrets): `notifier` may only publish, `phone` may
   # only read. Plain HTTP: the tailnet is WireGuard; the van LAN is trusted like the broker's 1883. Loopback here;
   # the Pi publishes 2586 on its van-LAN and Tailscale addresses (docker-compose.lan.yml). Attachments (the
   # Detection snapshots) are served under NTFY_BASE_URL, the Tailscale address, where the phones reach it.
@@ -635,7 +635,14 @@ services:
     image: binwiederhier/ntfy:v2.38.4@sha256:921f9adcb8687d2e72904519b572f7dafdcba51fc37984d0df5466c88ec15559
     container_name: renewvan-ntfy
     restart: unless-stopped
-    command: ["serve"]
+    # The phone account's password is hashed here, at start, so no bcrypt hash (full of `$`) sits in .env.
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        hash="$$(printf '%s\n%s\n' "$$NTFY_PHONE_PASSWORD" "$$NTFY_PHONE_PASSWORD" | ntfy user hash 2>/dev/null)"
+        export NTFY_AUTH_USERS="$${NTFY_AUTH_USERS},phone:$${hash}:user"
+        unset NTFY_PHONE_PASSWORD
+        exec ntfy serve
     read_only: true
     cap_drop:
       - ALL
@@ -652,9 +659,12 @@ services:
       NTFY_ATTACHMENT_CACHE_DIR: /var/lib/ntfy/attachments
       NTFY_AUTH_FILE: /var/lib/ntfy/user.db
       NTFY_AUTH_DEFAULT_ACCESS: deny-all
-      # Token-only accounts: both carry the bcrypt hash of a random password nobody kept. ntfy wants a hash,
-      # and the tokens are what authenticate. `$$` is compose's escape for `$`.
-      NTFY_AUTH_USERS: "notifier:$$2a$$10$$jj0oN4tIVKgEOBj8BV/95.AQIWKKV6TRIfBMez8VVqxqZfX0tYVUS:user,phone:$$2a$$10$$jj0oN4tIVKgEOBj8BV/95.AQIWKKV6TRIfBMez8VVqxqZfX0tYVUS:user"
+      # `notifier` is token-only: it carries the bcrypt hash of a random password nobody kept (ntfy wants a
+      # hash). `phone` is added by the command above: the ntfy Android app logs in with a username and
+      # password (it sends no token with an empty username), the Renewvan app uses the token.
+      # `$$` is compose's escape for `$`.
+      NTFY_AUTH_USERS: "notifier:$$2a$$10$$jj0oN4tIVKgEOBj8BV/95.AQIWKKV6TRIfBMez8VVqxqZfX0tYVUS:user"
+      NTFY_PHONE_PASSWORD: ${NTFY_PHONE_PASSWORD:?run bin/deploy.sh, which generates the ntfy phone password}
       NTFY_AUTH_ACCESS: "notifier:alerts:wo,phone:alerts:ro"
       NTFY_AUTH_TOKENS: "notifier:${NTFY_NOTIFIER_TOKEN:?run bin/deploy.sh, which generates the ntfy tokens},phone:${NTFY_PHONE_TOKEN:?run bin/deploy.sh, which generates the ntfy tokens}"
     volumes:
