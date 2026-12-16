@@ -150,7 +150,14 @@ class BrokerAccountsTest(unittest.TestCase):
             client = self.BY_SERVICE.get(service)
             self.assertIsNotNone(client, f"{service} connects but is no client's target")
             env = env_of(service)
-            prefix = "VITE_" if "VITE_MQTT_WS_URL" in env else ""
+            # Frigate's config substitutes only FRIGATE_* variables.
+            prefix = (
+                "VITE_"
+                if "VITE_MQTT_WS_URL" in env
+                else "FRIGATE_"
+                if "FRIGATE_MQTT_USERNAME" in env
+                else ""
+            )
             user, password = self.account_env(client.key)
             self.assertEqual(env[f"{prefix}MQTT_USERNAME"], user, service)
             self.assertEqual(env[f"{prefix}MQTT_PASSWORD"], password, service)
@@ -165,7 +172,7 @@ class BrokerAccountsTest(unittest.TestCase):
                 continue
             user, password = self.account_env(client.key)
             if client.target in SERVICES:
-                prefix = "VITE_" if client.target == "dashboard" else ""
+                prefix = {"dashboard": "VITE_", "frigate": "FRIGATE_"}.get(client.target, "")
                 env = env_of(client.target)
                 self.assertEqual(env[f"{prefix}MQTT_USERNAME"], user, client.key)
                 self.assertEqual(env[f"{prefix}MQTT_PASSWORD"], password, client.key)
