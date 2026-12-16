@@ -256,7 +256,8 @@ class BrokerAccountsTest(unittest.TestCase):
     def test_go2rtc_api_is_a_socket_behind_the_login(self):
         # go2rtc runs on the host network, so a TCP API port would be open to the van LAN and
         # the tailnet without the login (issue #270). Its API is a unix socket that only Caddy
-        # (/go2rtc, behind forward_auth) and the kiosk's loopback dashboard mount.
+        # (/go2rtc, behind forward_auth), the kiosk's loopback dashboard and driver-camera (which
+        # lists the streams, read-only) mount.
         config = yaml.safe_load((ROOT / "docker" / "go2rtc.yaml").read_text())
         self.assertEqual(config["api"]["listen"], "")
         self.assertEqual(config["api"]["unix_listen"], "/run/go2rtc/go2rtc.sock")
@@ -265,7 +266,8 @@ class BrokerAccountsTest(unittest.TestCase):
             for name, svc in SERVICES.items()
         }
         self.assertEqual(
-            {name for name, found in mounts.items() if found}, {"go2rtc", "caddy", "dashboard"}
+            {name for name, found in mounts.items() if found},
+            {"go2rtc", "caddy", "dashboard", "driver-camera"},
         )
         # The RTSP restream listens on every Pi interface, so it needs a login too.
         self.assertEqual(config["rtsp"]["password"], "${GO2RTC_RTSP_PASSWORD}")

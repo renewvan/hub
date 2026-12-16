@@ -1,0 +1,7 @@
+[mqtt]
+host = mosquitto
+
+; Optional label per camera (the go2rtc stream prefix in docker/go2rtc.yaml),
+; shown by the dashboard. Then `docker compose restart driver-camera`.
+; [camera.ws01]
+; name = Rear camera

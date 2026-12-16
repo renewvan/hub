@@ -556,6 +556,30 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Camera driver (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md): publishes every go2rtc
+  # camera (<id>_main + <id>_sub) as renewvan/entity/camera/<id>/..., and bridges Frigate's raw MQTT once
+  # Frigate runs. It lists streams on go2rtc's API socket (read-only) and decides `reachable` with an RTSP
+  # DESCRIBE on go2rtc's restream, reached on the host (go2rtc uses host networking) with the RTSP login.
+  # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
+  driver-camera:
+    image: ghcr.io/renewvan/driver-camera:v0.1.0
+    container_name: renewvan-camera
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - go2rtc
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      MQTT_HOST: ${RENEWVAN_HOST:-mosquitto}
+      MQTT_PORT: ${RENEWVAN_PORT:-1883}
+      MQTT_USERNAME: ${MQTT_CAMERA_PASSWORD:+camera}
+      MQTT_PASSWORD: ${MQTT_CAMERA_PASSWORD:-}
+      GO2RTC_RTSP_PASSWORD: ${GO2RTC_RTSP_PASSWORD:?run bin/deploy.sh, which generates the go2rtc RTSP password}
+    volumes:
+      - ${CAMERA_CONFIG_PATH:-./config/camera/config.ini}:/app/config.ini:ro
+      - go2rtc-api:/run/go2rtc:ro
+
   # Frigate (person detection on the cameras) lands with "Deploy Frigate with the chosen topology"
   # (hub#230). Its broker account is provisioned already (bin/broker-clients.conf): it may write only
   # its topic_prefix, renewvan/driver/camera/raw/frigate/#, which driver-camera bridges onto the
