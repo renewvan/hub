@@ -75,6 +75,10 @@ on:
         description: "kind=firmware: pinned ESPHome version"
         type: string
         default: ""
+    outputs:
+      tag:
+        description: "The tag this run cut (v<version>), so a caller can publish more from it (apps: the notifier image)"
+        value: ${{ jobs.cut.outputs.tag }}
 
 jobs:
   cut:
