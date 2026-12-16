@@ -127,6 +127,17 @@ if [[ ! -e /dev/i2c-1 ]]; then
   exit 1
 fi
 
+# Memory limits for containers: Raspberry Pi OS boots with cgroup_disable=memory, so Docker discards
+# every mem_limit ("Your kernel does not support memory limit capabilities"). Frigate's 2 GB fence
+# (docker-compose.yml) depends on it, so a leak kills Frigate, not the rest of the hub. cmdline.txt
+# is one line; the setting applies from the next boot.
+echo "==> Enabling the memory cgroup"
+CMDLINE="/boot/firmware/cmdline.txt"
+if ! grep -q "cgroup_enable=memory" "${CMDLINE}"; then
+  sudo sed -i '1 s/$/ cgroup_enable=memory cgroup_memory=1/' "${CMDLINE}"
+  echo "    added to cmdline.txt: cgroup_enable=memory cgroup_memory=1 (reboot the Pi to apply)"
+fi
+
 echo "==> Creating directory layout"
 sudo mkdir -p /opt/renewvan/hub /etc/renewvan /var/log/renewvan
 # /opt/renewvan/plugins and /opt/renewvan/venvs hold code systemd runs, some as root: they are
