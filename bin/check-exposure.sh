@@ -5,6 +5,7 @@
 #   1. InfluxDB (8086) and Grafana (3000) refuse connections on the Pi's LAN address.
 #   2. The login gate (ADR 0029): /influx and /mqtt answer 401 with no login. With the login
 #      (CHECK_EXPOSURE_PASSWORD, user renewvan; signs in for a session cookie) /influx answers a query (Caddy injects the read-only token).
+#      /go2rtc (camera API) likewise: 401 without, 200 with; and go2rtc's old :1984 refuses connections.
 #   3. A write through /influx is rejected (only POST /api/v2/query is forwarded).
 #
 #   4. (--published, run ON the Pi) Caddy's 443 and 80 are published on specific addresses only, never
@@ -84,6 +85,19 @@ else
   fail "/mqtt without a login returned ${code:-no response}, expected 401"
 fi
 
+# The camera API (issue #270): no TCP port on the Pi, and /go2rtc is behind the login.
+if nc -z -w 3 "${HOST}" 1984 >/dev/null 2>&1; then
+  fail "${HOST}:1984 accepts connections (go2rtc's API must only be a socket behind /go2rtc)"
+else
+  pass "${HOST}:1984 refuses connections"
+fi
+code="$(curl -sk -m 15 -o /dev/null -w '%{http_code}' "https://${HOST}/go2rtc/api/streams" || true)"
+if [[ "${code}" == "401" ]]; then
+  pass "/go2rtc without the login is refused (401)"
+else
+  fail "/go2rtc without a login returned ${code:-no response}, expected 401"
+fi
+
 # A page navigation without the login must be sent to the login page, not served (302), and the login
 # endpoint must not trigger the browser's native Basic popup (no WWW-Authenticate header anywhere).
 code="$(curl -sk -m 15 -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "https://${HOST}/relays" || true)"
@@ -112,6 +126,8 @@ if [[ -n "${CHECK_EXPOSURE_PASSWORD:-}" ]]; then
   else
     fail "POST /influx/api/v2/query with the login returned ${code:-no response}, expected 200"
   fi
+  code="$(curl -sk -m 15 -o /dev/null -w '%{http_code}' -b "${JAR}" "https://${HOST}/go2rtc/api/streams" || true)"
+  if [[ "${code}" == "200" ]]; then pass "/go2rtc with the login answers (200)"; else fail "/go2rtc with the login returned ${code:-no response}, expected 200"; fi
 else
   echo "skip  the with-login query (set CHECK_EXPOSURE_PASSWORD to the dashboard login password)"
 fi

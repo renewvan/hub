@@ -10,8 +10,12 @@ streams:
   gp5_main: rtsp://${GP5_HOST}:554/vs0 # 1080p20 H.264 + G.711a
   gp5_sub: rtsp://${GP5_HOST}:554/vs1 # 360p20 H.264 + G.711a
 
+# No TCP API: the API and live-view WebSocket only answer on a unix socket in the go2rtc-api
+# volume, which Caddy (behind the login, /go2rtc) and the dashboard nginx (the kiosk) proxy.
+# A TCP port would let anyone on the van LAN or tailnet watch without the login (issue #270).
 api:
-  listen: ":1984"
+  listen: ""
+  unix_listen: /run/go2rtc/go2rtc.sock
 
 rtsp:
   listen: ":8554"

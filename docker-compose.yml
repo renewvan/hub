@@ -453,6 +453,8 @@ services:
       # bin/deploy.sh creates an empty placeholder so Docker never invents a root-owned
       # directory at the source.
       - ${DASHBOARD_BASEMAP_PATH:-./config/dashboard/basemap.pmtiles}:/usr/share/nginx/html/maps/basemap.pmtiles:ro
+      # go2rtc's API socket, for the kiosk's /go2rtc (Caddy's /go2rtc serves everyone else).
+      - go2rtc-api:/run/go2rtc:ro
 
   # The login in front of the whole site (ADR 0029): Caddy asks it `GET /auth` before serving anything
   # private, and the dashboard's login page POSTs to it. No published port: only Caddy reaches it. One
@@ -516,21 +518,28 @@ services:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+      # go2rtc's API socket, served at /go2rtc behind the login.
+      - go2rtc-api:/run/go2rtc:ro
 
   # Camera restream server for the video stack ("Van camera stack v1" wayfinder map, issue #224):
   # RTSP in/out, the WebRTC/MSE live view the dashboard and phones will embed, and later the
   # feed Frigate detects on. Host networking is go2rtc's own documented Docker mode: WebRTC
   # ICE must advertise the Pi's real addresses, and a bridge would hand browsers the
   # docker-bridge IP as candidate. This host has no uplink interface of its own (the
-  # Teltonika is the uplink and firewalls WAN -> LAN), so :1984/:8554/:8555 are reachable
+  # Teltonika is the uplink and firewalls WAN -> LAN), so :8554/:8555 are reachable
   # from the van LAN and the tailnet only, never from the internet — unlike mosquitto/caddy,
   # the no-0.0.0.0 rule (docs/reference.md "Broker reachability") protects against uplink
-  # interfaces, which the Pi does not have. Ports: 1984 API + UI, 8554 RTSP, 8555 WebRTC.
+  # interfaces, which the Pi does not have. Ports: 8554 RTSP, 8555 WebRTC. The API has no
+  # port: it is a unix socket in the go2rtc-api volume, reached only through the login (Caddy
+  # /go2rtc) or the kiosk's loopback dashboard (issue #270).
   go2rtc:
     image: alexxit/go2rtc:1.9.15@sha256:e098de5c2f8040dc3d4784ed2d5cfdac3b0979f9349afe587ef6a670a14b9f4d
     container_name: renewvan-go2rtc
     restart: unless-stopped
     network_mode: host
+    # umask 0: go2rtc creates its socket 0755 as root, and the dashboard's nginx workers (uid 101)
+    # need write permission to connect. Only the containers that mount go2rtc-api can see it.
+    command: ["sh", "-c", "umask 0 && exec go2rtc -config /config/go2rtc.yaml"]
     environment:
       # The cameras' van-LAN addresses; seeded into .env by bin/deploy.sh so a camera
       # DHCP change is a .env edit, not a repo change.
@@ -538,6 +547,7 @@ services:
       GP5_HOST: ${GP5_HOST:?set GP5_HOST to the GP5 camera's van-LAN address}
     volumes:
       - ./docker/go2rtc.yaml:/config/go2rtc.yaml:ro
+      - go2rtc-api:/run/go2rtc
     logging:
       driver: json-file
       options:
@@ -551,3 +561,4 @@ volumes:
   caddy-data:
   caddy-config:
   grafana-data:
+  go2rtc-api:

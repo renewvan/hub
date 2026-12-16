@@ -70,7 +70,7 @@ Every service runs from a pinned, independently published image. Nothing is buil
 | `logger`    | `ghcr.io/renewvan/logger`    | none                          | Writes one InfluxDB point per `renewvan/entity/#` topic.                                    |
 | `dashboard` | `ghcr.io/renewvan/dashboard` | `127.0.0.1:80` (Pi only)      | The web app. The kiosk browser loads `http://localhost`.                                    |
 | `caddy`     | `caddy`                      | 443 (LAN), 80 (redirect)      | TLS terminator, the only LAN entry point for the dashboard. See [HTTPS](#https-on-the-lan). |
-| `go2rtc`    | `alexxit/go2rtc`             | 1984, 8554, 8555              | Camera restream server (RTSP in/out, WebRTC/MSE live view). See [Video](#video).            |
+| `go2rtc`    | `alexxit/go2rtc`             | 8554, 8555 (API: socket)      | Camera restream server (RTSP in/out, WebRTC/MSE live view). See [Video](#video).            |
 
 ### Drivers
 
@@ -250,7 +250,7 @@ Published ports:
 
 - `caddy`: host port 443 on the van-LAN and Tailscale addresses only (see [Broker reachability](#broker-reachability)). Port 80 on the same two addresses answers only with a `308` redirect to the same URL over `https`, so a name typed without `https://` still lands on the login. It serves no content and never carries the login: do not turn it into a plain-HTTP site, because the login and `/mqtt` (which can switch relays) would then travel unencrypted. It is never published on loopback, where the dashboard container owns `127.0.0.1:80` for the kiosk.
 - `dashboard`: `127.0.0.1:80` only, for the kiosk browser (`http://localhost`).
-- `go2rtc`: host networking (go2rtc's documented mode for WebRTC ICE), so 1984 (API + UI), 8554 (RTSP) and 8555 (WebRTC) listen on every Pi interface. The Pi has no uplink interface of its own — the Teltonika is the uplink and firewalls WAN to LAN — so these are reachable from the van LAN and the tailnet only, never from the internet. The API carries no auth of its own; the exposure is the WPA2 van WiFi plus the tailnet ACL. Putting it behind the login (like `/influx`) is a later hardening if the video stack needs it.
+- `go2rtc`: host networking (go2rtc's documented mode for WebRTC ICE), so 8554 (RTSP) and 8555 (WebRTC) listen on every Pi interface. The Pi has no uplink interface of its own — the Teltonika is the uplink and firewalls WAN to LAN — so these are reachable from the van LAN and the tailnet only, never from the internet. The API and live-view WebSocket have no port: go2rtc serves them on a unix socket (the `go2rtc-api` volume), reached only as `/go2rtc` through Caddy, behind the login, and through the dashboard container for the kiosk. RTSP on 8554 carries no auth of its own (nor do the cameras themselves on the van LAN).
 
 ### Setup
 
@@ -289,7 +289,7 @@ The root is valid for 10 years. Caddy signs the server certificate directly with
 
 ## Video
 
-go2rtc restreams the van's cameras: it pulls each camera's RTSP feeds and serves them back as RTSP (`:8554`), as WebRTC/MSE for browser live view (`:1984` UI and API, `:8555` UDP), so phones and the dashboard can show a stream without talking to the camera directly. Frigate (later) will detect on the restreamed sub-feed. The stream list is `docker/go2rtc.yaml`, named `<camera>_<quality>` (today: `ws01_main`, `ws01_sub`, `gp5_main`, `gp5_sub`); each camera's van-LAN address is in `.env` (`WS01_HOST`, `GP5_HOST`, seeded by `bin/deploy.sh`), so a camera DHCP change is a `.env` edit, not a repo change. The service runs with host networking — go2rtc's documented mode, because WebRTC ICE must advertise the Pi's real addresses — and is reachable from the van LAN and the tailnet only: the Pi has no uplink interface of its own, the Teltonika firewalls WAN to LAN. Nothing is exposed to the internet.
+go2rtc restreams the van's cameras: it pulls each camera's RTSP feeds and serves them back as RTSP (`:8554`), as WebRTC/MSE for browser live view (same-origin `/go2rtc`, behind the login; media on `:8555`), so phones and the dashboard can show a stream without talking to the camera directly. Frigate (later) will detect on the restreamed sub-feed. The stream list is `docker/go2rtc.yaml`, named `<camera>_<quality>` (today: `ws01_main`, `ws01_sub`, `gp5_main`, `gp5_sub`); each camera's van-LAN address is in `.env` (`WS01_HOST`, `GP5_HOST`, seeded by `bin/deploy.sh`), so a camera DHCP change is a `.env` edit, not a repo change. The service runs with host networking — go2rtc's documented mode, because WebRTC ICE must advertise the Pi's real addresses — and is reachable from the van LAN and the tailnet only: the Pi has no uplink interface of its own, the Teltonika firewalls WAN to LAN. Nothing is exposed to the internet.
 
 ## Broker reachability
 
