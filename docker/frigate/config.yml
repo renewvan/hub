@@ -36,6 +36,7 @@ cameras:
       output_args:
         record: preset-record-generic
     detect:
+      enabled: true # off by default since Frigate 0.14
       width: 640
       height: 360
       fps: 2 # CPU inference (180-400 ms) cannot sustain Frigate's default 5
