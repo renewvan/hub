@@ -293,6 +293,17 @@ else
   docker compose rm -sf driver-vedirect >/dev/null 2>&1 || true
 fi
 
+# Frigate (person detection) is behind the \`frigate\` compose profile: it is an optional add-on that
+# costs up to 2 GB of RAM and 2 CPUs. Enable it with FRIGATE_ENABLED=true in .env; any previously
+# created container is stopped otherwise.
+if grep -Eq '^FRIGATE_ENABLED=true$' .env; then
+  export COMPOSE_PROFILES="\${COMPOSE_PROFILES:+\${COMPOSE_PROFILES},}frigate"
+  echo "==> FRIGATE_ENABLED=true: enabling the frigate profile"
+else
+  echo "==> FRIGATE_ENABLED is not true: skipping Frigate (live view and camera reachability still run)"
+  docker compose rm -sf frigate >/dev/null 2>&1 || true
+fi
+
 # driver-venus is behind the \`venus\` compose profile: it needs VENUS_MQTT_HOST and
 # VENUS_PORTAL_ID (a hard lookup, no default), so on a van with no Venus OS device
 # it would crash-loop. Enable it only when .env names a Venus device; any

@@ -562,7 +562,7 @@ services:
   # DESCRIBE on go2rtc's restream, reached on the host (go2rtc uses host networking) with the RTSP login.
   # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
   driver-camera:
-    image: ghcr.io/renewvan/driver-camera:v0.1.0
+    image: ghcr.io/renewvan/driver-camera:v0.1.1
     container_name: renewvan-camera
     restart: unless-stopped
     depends_on:
@@ -580,15 +580,49 @@ services:
       - ${CAMERA_CONFIG_PATH:-./config/camera/config.ini}:/app/config.ini:ro
       - go2rtc-api:/run/go2rtc:ro
 
-  # Frigate (person detection on the cameras) lands with "Deploy Frigate with the chosen topology"
-  # (hub#230). Its broker account is provisioned already (bin/broker-clients.conf): it may write only
-  # its topic_prefix, renewvan/driver/camera/raw/frigate/#, which driver-camera bridges onto the
-  # camera entity (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). Frigate's config
-  # substitutes only FRIGATE_* variables, so that ticket maps these into its mqtt user/password.
-  # frigate:
-  #   environment:
-  #     MQTT_USERNAME: ${MQTT_FRIGATE_PASSWORD:+frigate}
-  #     MQTT_PASSWORD: ${MQTT_FRIGATE_PASSWORD:-}
+  # Frigate: person detection on the WS01 (topology hub#229, limits from the Pi 4 research hub#227).
+  # Optional: the `frigate` profile, which bin/deploy.sh enables when FRIGATE_ENABLED=true in .env.
+  # Its config is docker/frigate/config.yml (read-only); /config only holds its database and model cache.
+  # It reads the hub go2rtc's restream through host-gateway with the restream login, and publishes
+  # its raw MQTT under renewvan/driver/camera/raw/frigate with its own `frigate` account
+  # (bin/broker-clients.conf), which driver-camera bridges onto the camera entity (ADR 0040).
+  # Fenced so a leak or spike kills Frigate, never the rest of the hub: 2 GB RAM, no swap, 2 CPUs.
+  # No ports: its UI goes behind the hub login with "Frigate UI behind hub Caddy" (hub#234).
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.4@sha256:8fb6d291e58e6ace8bf597a88090b54a4227f01f52573f3c7aec421e3de9821b
+    container_name: renewvan-frigate
+    profiles: ["frigate"]
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - go2rtc
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    shm_size: "128mb"
+    mem_limit: 2g
+    memswap_limit: 2g
+    cpus: 2.0
+    environment:
+      CONFIG_FILE: /etc/frigate/config.yml
+      # Frigate's config substitutes only FRIGATE_* variables.
+      FRIGATE_MQTT_USERNAME: ${MQTT_FRIGATE_PASSWORD:+frigate}
+      FRIGATE_MQTT_PASSWORD: ${MQTT_FRIGATE_PASSWORD:-}
+      FRIGATE_RTSP_PASSWORD: ${GO2RTC_RTSP_PASSWORD:?run bin/deploy.sh, which generates the go2rtc RTSP password}
+    volumes:
+      - ./docker/frigate/config.yml:/etc/frigate/config.yml:ro
+      - frigate-config:/config
+      - frigate-media:/media/frigate
+      # Recording segments land here before Frigate keeps or drops them, so only event clips touch
+      # the SD card. Memory-backed: it counts against the 2 GB fence.
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 500000000
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   mosquitto-data:
@@ -598,3 +632,5 @@ volumes:
   caddy-config:
   grafana-data:
   go2rtc-api:
+  frigate-config:
+  frigate-media:

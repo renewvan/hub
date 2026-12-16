@@ -1,0 +1,87 @@
+# Frigate: person detection on the WS01 ("Van camera stack v1" map, hub#222; topology in hub#229,
+# Pi 4 limits in the Frigate Pi 4 research, hub#227). Mounted read-only through CONFIG_FILE: this
+# file is the source of truth, so edits made in Frigate's own settings UI are not saved.
+# Frigate substitutes only {FRIGATE_*} variables, which compose maps from .env.
+
+# The config schema version, so this file needs no migration. Frigate still logs "Config file is
+# read-only, unable to migrate" on every start: it checks write access before the version. Harmless.
+version: 0.18-0
+
+# Frigate's raw MQTT, under driver-camera's subtree (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md):
+# driver-camera bridges it onto the camera entity. The `frigate` account may write only this prefix.
+mqtt:
+  enabled: true
+  host: mosquitto
+  port: 1883
+  user: "{FRIGATE_MQTT_USERNAME}"
+  password: "{FRIGATE_MQTT_PASSWORD}"
+  client_id: frigate
+  topic_prefix: renewvan/driver/camera/raw/frigate
+
+# CPU (TFLite) detector: no accelerator on the Pi 4. One detector per camera; two threads inside
+# the container's 2-CPU fence.
+detectors:
+  cpu1:
+    type: cpu
+    num_threads: 2
+
+# Its bundled go2rtc stays unused: Frigate reads the hub's go2rtc restream (host network, so reached
+# through host-gateway) with the restream login.
+cameras:
+  # The name is the go2rtc stream prefix, so Frigate's topics map onto camera id `ws01`.
+  ws01:
+    ffmpeg:
+      inputs:
+        - path: rtsp://renewvan:{FRIGATE_RTSP_PASSWORD}@host.docker.internal:8554/ws01_sub
+          roles: [detect]
+        - path: rtsp://renewvan:{FRIGATE_RTSP_PASSWORD}@host.docker.internal:8554/ws01_main
+          roles: [record]
+      # Video copied, no audio: no transcode on the Pi.
+      output_args:
+        record: preset-record-generic
+    detect:
+      enabled: true # off by default since Frigate 0.14
+      width: 640
+      height: 360
+      fps: 2 # CPU inference (180-400 ms) cannot sustain Frigate's default 5
+    objects:
+      filters:
+        person:
+          mask:
+            # The dashcam/mirror unit at the top of the windscreen scores ~0.7 as a stationary
+            # "person". A box is dropped when its bottom centre falls here; people on the road
+            # stand lower in the frame (y > 0.5).
+            dashcam:
+              friendly_name: Dashcam and mirror
+              coordinates: "0.550,0.000,0.800,0.000,0.800,0.400,0.550,0.400"
+
+objects:
+  track: [person]
+
+# Event clips only, kept 14 days on the SD card; nothing continuous.
+record:
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 0
+  alerts:
+    retain:
+      days: 14
+      mode: motion
+  detections:
+    retain:
+      days: 14
+      mode: motion
+
+snapshots:
+  enabled: true
+  retain:
+    default: 14
+
+birdseye:
+  enabled: false
+
+# Everything stays local: no update check against GitHub.
+telemetry:
+  version_check: false
