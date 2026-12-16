@@ -302,7 +302,7 @@ On the bus, each camera is a `camera` entity (`schema/camera.schema.json`) publi
 
 The hub pushes the van's alerts to the phones ([ADR 0041](adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md)). The `notifier` reads the bus and posts each alert (tank alarm, starter battery low, camera unreachable for 2 minutes, person Detection while armed) to the `alerts` topic of the hub's own ntfy, which phones subscribe to on port 2586 over the van LAN or Tailscale. Nothing leaves the van but the phone's own Tailscale traffic. ntfy is deny-all: the notifier publishes with `NTFY_NOTIFIER_TOKEN` and a phone reads with `NTFY_PHONE_TOKEN`, both generated into `.env` by `bin/ensure-secrets.sh`. The armed switch is the shared hub setting `renewvan/hub/armed` (default armed); it gates the person alert only.
 
-To check it with the stock ntfy Android app, add the server `http://<pi tailscale ip>:2586`, subscribe to `alerts`, and in its Settings › Manage users / custom headers give the server the header `Authorization: Bearer <NTFY_PHONE_TOKEN>`. From a shell: `curl -H "Authorization: Bearer <NTFY_PHONE_TOKEN>" "http://<pi>:2586/alerts/json?poll=1&since=12h"`.
+To check it with the stock ntfy Android app, add the server `http://<pi tailscale ip>:2586`, subscribe to `alerts`, and log in as user `phone` with `NTFY_PHONE_PASSWORD` from `.env` (the app sends no token with a username, so it needs the password). From a shell: `curl -H "Authorization: Bearer <NTFY_PHONE_TOKEN>" "http://<pi>:2586/alerts/json?poll=1&since=12h"`.
 
 ## Broker reachability
 

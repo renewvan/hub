@@ -31,9 +31,11 @@ Tailscale down). Its in-app alert log still runs the core rules locally, under t
 
 - **One ntfy topic, `alerts`, one sequence id per alert.** An update or clear for an alert lands on
   the same notification.
-- **ntfy is deny-all with two token-only accounts.** `notifier` may only publish and `phone` may
-  only read. `bin/ensure-secrets.sh` generates `NTFY_NOTIFIER_TOKEN` and `NTFY_PHONE_TOKEN`, and a
-  phone gets the read token the way it gets the hub login.
+- **ntfy is deny-all with two accounts.** `notifier` may only publish, with a token. `phone` may
+  only read, with a token (the Renewvan app) or a password (`NTFY_PHONE_PASSWORD`, for the stock
+  ntfy Android app, whose login needs a username, and ntfy accepts a token as a password only with
+  an empty one). `bin/ensure-secrets.sh` generates all three. The phone password is hashed when ntfy
+  starts, so no bcrypt hash sits in `.env`. A phone gets its secret the way it gets the hub login.
 - **ntfy has its own port, 2586, on the van-LAN and Tailscale addresses only**, not under Caddy: a
   phone's background stream cannot carry a browser login. It is plain HTTP. The tailnet is
   WireGuard, and the van LAN is trusted like the broker's 1883. Attachment links use the Tailscale

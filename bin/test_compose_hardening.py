@@ -122,6 +122,7 @@ class CredentialsTest(unittest.TestCase):
             "GO2RTC_RTSP_PASSWORD",
             "NTFY_NOTIFIER_TOKEN",
             "NTFY_PHONE_TOKEN",
+            "NTFY_PHONE_PASSWORD",
         ):
             self.assertRegex(ENV_EXAMPLE, rf"(?m)^{name}=$")
 
