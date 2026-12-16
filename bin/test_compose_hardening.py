@@ -285,6 +285,16 @@ class BrokerAccountsTest(unittest.TestCase):
         self.assertIn("reverse_proxy unix//run/go2rtc/go2rtc.sock", text)
         self.assertLess(text.index("forward_auth @private"), text.index("handle_path /go2rtc/*"))
 
+    def test_frigate_ui_is_behind_the_login(self):
+        # Caddy reaches Frigate's unauthenticated port 5000, so the hub login is its only
+        # gate (hub#234): Frigate publishes no port, and /frigate/ is not public.
+        self.assertNotIn("ports", SERVICES["frigate"])
+        text = (ROOT / "docker" / "caddy" / "Caddyfile").read_text()
+        public = next(line for line in text.splitlines() if "@private not path" in line)
+        self.assertNotIn("/frigate", public)
+        self.assertLess(text.index("forward_auth @private"), text.index("handle_path /frigate/*"))
+        self.assertIn("reverse_proxy frigate:5000", text)
+
     def test_compose_mounts_the_in_repo_caddyfile(self):
         # The Caddyfile describes hub routes, so the hub owns it (docs/adr/0032): deploy ships it
         # with docker/, and needs no sibling app checkout.

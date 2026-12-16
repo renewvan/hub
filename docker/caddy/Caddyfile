@@ -92,6 +92,19 @@
         reverse_proxy unix//run/go2rtc/go2rtc.sock
     }
 
+    # Frigate's UI and API (person detections, their snapshots and clips), behind the login like
+    # everything else (hub#234). driver-camera publishes Detection paths under /frigate/ (ADR 0040).
+    # Port 5000 is Frigate's internal port without its own login: the hub login is the only gate, and
+    # every signed-in user is a Frigate admin. Frigate serves under a prefix the Home Assistant way: the
+    # prefix is stripped and X-Ingress-Path tells its UI where it lives. With the `frigate` profile off,
+    # this answers 502.
+    redir /frigate /frigate/
+    handle_path /frigate/* {
+        reverse_proxy frigate:5000 {
+            header_up X-Ingress-Path /frigate
+        }
+    }
+
     # Proxy everything else to the nginx container, which already serves the SPA,
     # the /mqtt WebSocket and the /maps/ basemap (including range requests).
     handle {
