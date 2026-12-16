@@ -1,0 +1,6 @@
+{
+  "driver": "camera",
+  "reachable": true,
+  "stream_main": "rtsp://192.168.10.123:8554/main",
+  "stream_sub": "ws01_sub"
+}

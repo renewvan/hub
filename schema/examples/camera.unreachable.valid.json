@@ -1,0 +1,6 @@
+{
+  "driver": "camera",
+  "reachable": false,
+  "stream_main": "gp5_main",
+  "stream_sub": "gp5_sub"
+}

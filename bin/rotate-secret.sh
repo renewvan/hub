@@ -2,7 +2,7 @@
 # Rotate one broker credential without touching any other client (docs/adr/0025).
 #
 #   bin/rotate-secret.sh <client>     tank gps temperature tilt wattcycle autoterm vedirect logger venus
-#                                     router demo kiosk tailscale hub command, or `login` (the dashboard login)
+#                                     router camera frigate demo kiosk tailscale hub command, or `login` (the dashboard login)
 #
 # Regenerates that client's password in .env, rewrites the password file, updates the client's own
 # credential file (config.ini or env file), SIGHUPs the broker, and restarts the client. Run on the Pi in

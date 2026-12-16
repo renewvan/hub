@@ -556,6 +556,16 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  # Frigate (person detection on the cameras) lands with "Deploy Frigate with the chosen topology"
+  # (hub#230). Its broker account is provisioned already (bin/broker-clients.conf): it may write only
+  # its topic_prefix, renewvan/driver/camera/raw/frigate/#, which driver-camera bridges onto the
+  # camera entity (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). Frigate's config
+  # substitutes only FRIGATE_* variables, so that ticket maps these into its mqtt user/password.
+  # frigate:
+  #   environment:
+  #     MQTT_USERNAME: ${MQTT_FRIGATE_PASSWORD:+frigate}
+  #     MQTT_PASSWORD: ${MQTT_FRIGATE_PASSWORD:-}
+
 volumes:
   mosquitto-data:
   mosquitto-log:

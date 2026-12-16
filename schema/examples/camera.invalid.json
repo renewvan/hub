@@ -1,0 +1,5 @@
+{
+  "driver": "camera",
+  "stream_main": "ws01_main",
+  "stream_sub": "ws01_sub"
+}

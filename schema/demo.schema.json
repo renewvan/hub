@@ -19,7 +19,8 @@
         "router",
         "gps",
         "temperature",
-        "tilt"
+        "tilt",
+        "camera"
       ]
     },
     "id": {

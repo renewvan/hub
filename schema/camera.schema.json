@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://renewvan.dev/schema/camera.schema.json",
+  "title": "camera",
+  "description": "v0.1 device-model entity: a camera on the van LAN, restreamed by the hub's go2rtc and, when Frigate runs, watched for people. Published under renewvan/entity/camera/<id>/<property> by one Driver, driver-camera (key `camera`), which bridges go2rtc and Frigate (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). The <id> is the go2rtc stream prefix (`ws01` for ws01_main/ws01_sub). Every property is retained. Video never travels on the bus: a consumer plays `stream_main`/`stream_sub` through the hub's same-origin /go2rtc, and derives a still as /go2rtc/api/frame.jpeg?src=<stream_sub>. Without Frigate the Driver omits `person`, `motion` and `last_detection`.",
+  "type": "object",
+  "properties": {
+    "driver": {
+      "type": "string",
+      "pattern": "^(?!driver-)(?!demo$)[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "description": "Required, retained. The key of the Driver publishing this instance (`camera`): the <driver> segment of renewvan/driver/<driver>/info, published as renewvan/entity/camera/<id>/driver. Same slug rule as driver-info.schema.json. Identity field."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional, retained. Human-readable label (e.g. 'Rear camera'), from the Driver's config, published as renewvan/entity/camera/<id>/name. Identity field. No name/set Command in v1."
+    },
+    "reachable": {
+      "type": "boolean",
+      "description": "Whether the camera itself answers (go2rtc gets its stream). false while the camera is unpowered or off the LAN, with the Driver still online. A deliberate per-entity exception to ADR 0027's Driver-level health: one Driver serves several cameras, and 'offline' stays the Driver's health word (ADR 0040)."
+    },
+    "stream_main": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "go2rtc source name of the full-resolution stream (e.g. 'ws01_main'), played through the hub's /go2rtc. Identity field."
+    },
+    "stream_sub": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]*$",
+      "description": "go2rtc source name of the low-resolution stream (e.g. 'ws01_sub'): the tile/preview stream, the source of the derived still, and Frigate's detect feed. Identity field."
+    },
+    "person": {
+      "type": "boolean",
+      "description": "Optional (only with Frigate). A person is in view now."
+    },
+    "motion": {
+      "type": "boolean",
+      "description": "Optional (only with Frigate). Motion in view now."
+    },
+    "last_detection": {
+      "type": "object",
+      "description": "Optional (only with Frigate). The most recent Detection on this camera: one person sighting, from its start to its end. Retained and replaced in place while it is ongoing (ended_at null) and when it ends. Its `id` is unique, so a consumer that restarts (the notifier) dedupes by it rather than alerting on a retained replay.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique Detection id (Frigate's event id). Opaque."
+        },
+        "label": {
+          "type": "string",
+          "enum": ["person"],
+          "description": "What was detected. Only 'person' in v1; more labels are a later, additive change."
+        },
+        "started_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+00:00$",
+          "description": "UTC start, ISO-8601 with an explicit +00:00 offset (same form as gps fix_time)."
+        },
+        "ended_at": {
+          "type": ["string", "null"],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+00:00$",
+          "description": "UTC end, same form as started_at, or null while the Detection is ongoing."
+        },
+        "snapshot": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Hub-relative path of the Detection's still (e.g. '/frigate/api/events/<id>/snapshot.jpg'), served behind the hub login. Opaque: a consumer prefixes the hub origin and never builds or parses it."
+        },
+        "clip": {
+          "type": "string",
+          "pattern": "^/",
+          "description": "Hub-relative path of the Detection's clip, same rules as snapshot."
+        }
+      },
+      "required": ["id", "label", "started_at", "ended_at", "snapshot", "clip"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["driver", "reachable", "stream_main", "stream_sub"],
+  "additionalProperties": false
+}

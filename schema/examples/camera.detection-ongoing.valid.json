@@ -1,0 +1,16 @@
+{
+  "driver": "camera",
+  "reachable": true,
+  "stream_main": "ws01_main",
+  "stream_sub": "ws01_sub",
+  "person": true,
+  "motion": true,
+  "last_detection": {
+    "id": "1765885200.123456-ab12cd",
+    "label": "person",
+    "started_at": "2026-12-16T11:40:00+00:00",
+    "ended_at": null,
+    "snapshot": "/frigate/api/events/1765885200.123456-ab12cd/snapshot.jpg",
+    "clip": "/frigate/api/events/1765885200.123456-ab12cd/clip.mp4"
+  }
+}
