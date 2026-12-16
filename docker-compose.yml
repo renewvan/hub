@@ -408,7 +408,7 @@ services:
 
   # renewvan/entity/# -> InfluxDB point writer, one point per message.
   logger:
-    image: ghcr.io/renewvan/logger:v0.2.0
+    image: ghcr.io/renewvan/logger:v0.3.0
     container_name: renewvan-logger
     restart: unless-stopped
     depends_on:
