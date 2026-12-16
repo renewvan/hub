@@ -84,6 +84,14 @@
         }
     }
 
+    # Camera live view: same-origin /go2rtc/... to go2rtc's API and WebSocket, behind the login like
+    # everything else (issue #270). go2rtc has no TCP API port; it listens on a unix socket shared
+    # through the go2rtc-api volume. Caddy keeps the client's Host, which go2rtc's WebSocket checks
+    # against the Origin (403 on a mismatch).
+    handle_path /go2rtc/* {
+        reverse_proxy unix//run/go2rtc/go2rtc.sock
+    }
+
     # Proxy everything else to the nginx container, which already serves the SPA,
     # the /mqtt WebSocket and the /maps/ basemap (including range requests).
     handle {

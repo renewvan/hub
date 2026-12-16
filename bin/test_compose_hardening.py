@@ -252,6 +252,24 @@ class BrokerAccountsTest(unittest.TestCase):
             },
         )
 
+    def test_go2rtc_api_is_a_socket_behind_the_login(self):
+        # go2rtc runs on the host network, so a TCP API port would be open to the van LAN and
+        # the tailnet without the login (issue #270). Its API is a unix socket that only Caddy
+        # (/go2rtc, behind forward_auth) and the kiosk's loopback dashboard mount.
+        config = yaml.safe_load((ROOT / "docker" / "go2rtc.yaml").read_text())
+        self.assertEqual(config["api"]["listen"], "")
+        self.assertEqual(config["api"]["unix_listen"], "/run/go2rtc/go2rtc.sock")
+        mounts = {
+            name: [v for v in svc.get("volumes", []) if str(v).startswith("go2rtc-api:")]
+            for name, svc in SERVICES.items()
+        }
+        self.assertEqual(
+            {name for name, found in mounts.items() if found}, {"go2rtc", "caddy", "dashboard"}
+        )
+        text = (ROOT / "docker" / "caddy" / "Caddyfile").read_text()
+        self.assertIn("reverse_proxy unix//run/go2rtc/go2rtc.sock", text)
+        self.assertLess(text.index("forward_auth @private"), text.index("handle_path /go2rtc/*"))
+
     def test_compose_mounts_the_in_repo_caddyfile(self):
         # The Caddyfile describes hub routes, so the hub owns it (docs/adr/0032): deploy ships it
         # with docker/, and needs no sibling app checkout.
