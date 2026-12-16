@@ -120,6 +120,8 @@ class CredentialsTest(unittest.TestCase):
             "INFLUXDB_DASHBOARD_TOKEN",
             "GF_SECURITY_ADMIN_PASSWORD",
             "GO2RTC_RTSP_PASSWORD",
+            "NTFY_NOTIFIER_TOKEN",
+            "NTFY_PHONE_TOKEN",
         ):
             self.assertRegex(ENV_EXAMPLE, rf"(?m)^{name}=$")
 

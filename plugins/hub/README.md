@@ -1,6 +1,6 @@
 # plugins/hub
 
-Publishes the Pi's own local-network address and the hub's and dashboard's versions to the Renewvan MQTT bus, so the dashboard can show the hub's IP and, under Settings › General › Firmware, which hub and dashboard releases are running. It reads the address from the Pi itself, so it works whether or not a router Driver is installed. It also owns the shared **Primary battery**, **Starter battery**, entity **icons** and **relay groups** settings (below). Shipped by default; nothing to configure.
+Publishes the Pi's own local-network address and the hub's and dashboard's versions to the Renewvan MQTT bus, so the dashboard can show the hub's IP and, under Settings › General › Firmware, which hub and dashboard releases are running. It reads the address from the Pi itself, so it works whether or not a router Driver is installed. It also owns the shared **Primary battery**, **Starter battery**, entity **icons**, **relay groups** and **armed** settings (below). Shipped by default; nothing to configure.
 
 ## MQTT topics
 
@@ -22,6 +22,8 @@ Publishes the Pi's own local-network address and the hub's and dashboard's versi
 | `renewvan/hub/fleet`                       | yes      | plugin → bus    |
 | `renewvan/hub/van`                         | yes      | plugin → bus    |
 | `renewvan/hub/van/set`                     | no       | client → plugin |
+| `renewvan/hub/armed`                       | yes      | plugin → bus    |
+| `renewvan/hub/armed/set`                   | no       | client → plugin |
 | `renewvan/hub/winter-mode`                 | yes      | plugin → bus    |
 | `renewvan/hub/winter-mode/set`             | no       | client → plugin |
 | `renewvan/driver/<driver>/winter-mode/set` | no       | plugin → board  |
@@ -203,6 +205,14 @@ A client changes one detail by publishing `{"field": "name", "value": "Bluey"}` 
 - **Persisted on the Pi** in `/var/lib/renewvan-hub/van.json` (override with `VAN_PATH`), replaced atomically; **published on every (re)connect**, retained.
 - **Shape only.** Nothing computes with the text: `kms` is kept as typed. A command for an unknown field, or one whose result breaks the schema (too long, padded, an empty string, a colour that is not `#rrggbb`), is ignored and logged; an unwritable file means the command is not applied. A bad detail in the persisted file is dropped on its own.
 
+### `renewvan/hub/armed`
+
+Whether the notifier pushes person Detections to the phones ([ADR 0041](../../docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md)). It gates that alert only: tank, starter battery and camera-unreachable alerts are always pushed.
+
+**Payload** (JSON boolean, `schema/hub-armed.schema.json`): `true` (armed) or `false`. Default `true`.
+
+A client changes it by publishing `true` or `false`, unretained, to `renewvan/hub/armed/set`; the plugin persists it in `/var/lib/renewvan-hub/armed.json` (override with `ARMED_PATH`) and republishes it retained, on every (re)connect too. Anything that is not a JSON boolean is ignored and logged.
+
 ### Winter mode
 
 Start winter mode (`renewvan/hub/winter-mode/set`, `true` only) shuts the hub down cleanly, then the
@@ -243,6 +253,7 @@ Override defaults in `/etc/renewvan/hub.env` (seeded on first deploy):
 # RELAY_GROUP_LIST_PATH=/var/lib/renewvan-hub/relay-group-list.json
 # RELAY_ORDER_PATH=/var/lib/renewvan-hub/relay-order.json
 # VAN_PATH=/var/lib/renewvan-hub/van.json
+# ARMED_PATH=/var/lib/renewvan-hub/armed.json
 ```
 
 Restart the service after changes: `sudo systemctl restart renewvan-hub`
@@ -257,6 +268,7 @@ mosquitto_sub -h <pi> -t renewvan/hub/icons -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/relay-groups -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/relay-group-list -C 1
 mosquitto_sub -h <pi> -t renewvan/hub/fleet -C 1
+mosquitto_sub -h <pi> -t renewvan/hub/armed -C 1
 mosquitto_pub -h <pi> -t renewvan/hub/relay-groups/set -m '{"id":"relay-x8-01","group":"Lights"}'
 mosquitto_pub -h <pi> -t renewvan/hub/icons/set -m '{"key":"tank/fresh","icon":"Droplet"}'
 mosquitto_pub -h <pi> -t renewvan/hub/primary-battery/set -m '"auto"'

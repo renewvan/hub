@@ -104,6 +104,13 @@ Default {}. A command sets one detail, or clears it with null; the result is che
 state schema, so a value too long, padded with whitespace or a colour that is not #rrggbb is
 refused whole.
 
+Armed: whether the notifier pushes person Detections (ADR 0041). It gates that alert only.
+
+  renewvan/hub/armed       (retained)      state, JSON boolean
+  renewvan/hub/armed/set   (not retained)  command, same payload (schema/hub-armed.schema.json)
+
+Default true (armed).
+
 Winter mode: Start winter mode shuts the hub down cleanly once the Hub power board has confirmed it
 will cut the power (ADR 0033). See winter_mode.py for its topics, refusals and order.
 
@@ -127,6 +134,7 @@ Configuration via environment (or /etc/renewvan/hub.env):
   RELAY_GROUP_LIST_PATH  default: /var/lib/renewvan-hub/relay-group-list.json
   RELAY_ORDER_PATH       default: /var/lib/renewvan-hub/relay-order.json
   VAN_PATH               default: /var/lib/renewvan-hub/van.json
+  ARMED_PATH             default: /var/lib/renewvan-hub/armed.json
   HUB_SCHEMA_DIR         default: schema/ beside this script (bin/deploy.sh ships the
                          hub-*.schema.json files there), else the repo's schema/
 
@@ -188,6 +196,8 @@ VAN = SharedSetting(
     command_schema=read_schema("hub-van-detail-set"),
     merge=set_entry("field", "value"),
 )
+# Whether the notifier pushes person Detections (ADR 0041); armed until someone disarms it.
+ARMED = SharedSetting("armed", read_schema("hub-armed"), True)
 
 SETTINGS = (
     PRIMARY_BATTERY,
@@ -197,6 +207,7 @@ SETTINGS = (
     RELAY_GROUP_LIST,
     RELAY_ORDER,
     VAN,
+    ARMED,
 )
 _BY_SET_TOPIC = {setting.set_topic: setting for setting in SETTINGS}
 
