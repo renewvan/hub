@@ -14,6 +14,7 @@
 #     file and ACL in /etc/renewvan/mosquitto/, each driver's/plugin's own credential file, and the
 #     dashboard login (LOGIN_USER/LOGIN_PASSWORD_HASH/LOGIN_SESSION_SECRET; its password is shown once, never stored). Clients
 #     whose credential file changed are listed in <env file>.changed-clients for deploy to restart.
+#   - ntfy's two access tokens (NTFY_NOTIFIER_TOKEN publishes, NTFY_PHONE_TOKEN reads; ADR 0041).
 #     BROKER_ACL_OPEN=1 keeps the temporary `topic readwrite renewvan/#` line (anonymous only) and allow_anonymous true.
 #   - Prints the names of the variables it changed, never their values (the one-time Caddy password
 #     is the exception).
@@ -194,6 +195,13 @@ if is_example_value "$(get GO2RTC_RTSP_PASSWORD)"; then
   set_var GO2RTC_RTSP_PASSWORD "$(gen 16)"
   note GO2RTC_RTSP_PASSWORD
 fi
+# ntfy's access tokens (ADR 0041): `tk_` and 29 characters, ntfy's own format.
+for name in NTFY_NOTIFIER_TOKEN NTFY_PHONE_TOKEN; do
+  if is_example_value "$(get "${name}")"; then
+    set_var "${name}" "tk_$(gen 15 | cut -c1-29)"
+    note "${name}"
+  fi
+done
 if is_example_value "$(get LOGIN_SESSION_SECRET)"; then
   set_var LOGIN_SESSION_SECRET "$(gen 32)"
   note LOGIN_SESSION_SECRET
@@ -260,6 +268,7 @@ broker_vars=()
 for key in $(client_keys); do broker_vars+=("$(client_var "${key}")"); done
 for name in INFLUXDB_ADMIN_PASSWORD INFLUXDB_ADMIN_TOKEN INFLUXDB_LOGGER_TOKEN \
   INFLUXDB_GRAFANA_TOKEN INFLUXDB_DASHBOARD_TOKEN GF_SECURITY_ADMIN_PASSWORD LOGIN_PASSWORD_HASH LOGIN_SESSION_SECRET \
+  NTFY_NOTIFIER_TOKEN NTFY_PHONE_TOKEN \
   "${broker_vars[@]}"; do
   if is_example_value "$(get "${name}")"; then
     echo "ERROR: ${name} in ${ENV_FILE} is empty or an example value after the secrets step" >&2

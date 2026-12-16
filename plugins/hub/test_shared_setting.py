@@ -263,6 +263,9 @@ CORPUS = [
     "512",
     3,
     True,
+    False,
+    0,
+    "true",
     None,
     [],
     {},
@@ -321,6 +324,7 @@ class AgreesWithTheSchemaTests(unittest.TestCase):
         "hub-relay-order",
         "hub-van-details",
         "hub-van-detail-set",
+        "hub-armed",
     )
 
     def test_every_setting_schema_compiles_and_agrees_with_jsonschema(self):

@@ -18,6 +18,8 @@ SECRET_NAMES = (
     "INFLUXDB_GRAFANA_TOKEN",
     "INFLUXDB_DASHBOARD_TOKEN",
     "GF_SECURITY_ADMIN_PASSWORD",
+    "NTFY_NOTIFIER_TOKEN",
+    "NTFY_PHONE_TOKEN",
 )
 
 FAKE_DOCKER = r"""#!/usr/bin/env bash
@@ -144,6 +146,13 @@ class EnsureSecretsTest(Harness):
         for name in SECRET_NAMES:
             self.assertIn(name, r.stdout)
             self.assertNotIn(v[name], r.stdout + r.stderr, "values are never printed")
+
+    def test_ntfy_tokens_have_ntfys_format(self):
+        self.write_env()
+        self.assertEqual(self.run_script().returncode, 0)
+        v = self.values()
+        for name in ("NTFY_NOTIFIER_TOKEN", "NTFY_PHONE_TOKEN"):
+            self.assertRegex(v[name], r"^tk_[-_A-Za-z0-9]{29}$", name)
 
     def test_upgrade_from_example_values_rotates_in_place(self):
         self.write_env(

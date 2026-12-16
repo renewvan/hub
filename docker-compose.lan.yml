@@ -30,3 +30,9 @@ services:
       - "${TAILSCALE_BIND_ADDR:?set TAILSCALE_BIND_ADDR to the Pi Tailscale IPv4 (tailscale ip -4)}:443:443"
       - "${MQTT_BIND_ADDR:?set MQTT_BIND_ADDR to the Pi LAN IP}:80:80"
       - "${TAILSCALE_BIND_ADDR:?set TAILSCALE_BIND_ADDR to the Pi Tailscale IPv4 (tailscale ip -4)}:80:80"
+
+  # ntfy (ADR 0041): the phones' alert stream, on the van-LAN and Tailscale addresses only, like Caddy.
+  ntfy:
+    ports:
+      - "${MQTT_BIND_ADDR:?set MQTT_BIND_ADDR to the Pi LAN IP}:2586:80"
+      - "${TAILSCALE_BIND_ADDR:?set TAILSCALE_BIND_ADDR to the Pi Tailscale IPv4 (tailscale ip -4)}:2586:80"

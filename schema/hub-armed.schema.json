@@ -1,0 +1,7 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://renewvan.dev/schema/hub-armed.schema.json",
+  "title": "hub-armed",
+  "description": "Payload for the shared armed switch (docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md): whether the notifier pushes person Detections. It gates the person alert only; every other alert is always pushed. Published retained by the hub plugin to renewvan/hub/armed (state), restored from the value it persisted on the Pi and published on every (re)connect, default true (armed); sent unretained by a client to renewvan/hub/armed/set (command), which the plugin persists and republishes as state. A consumer that has not received it reads armed.",
+  "type": "boolean"
+}

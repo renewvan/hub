@@ -47,6 +47,7 @@ def read_schema(name: str, schema_dir: Path | None = None) -> dict:
 _ANNOTATIONS = {"$schema", "$id", "title", "description"}
 _TYPES: dict[str, Callable[[object], bool]] = {
     "string": lambda v: isinstance(v, str),
+    "boolean": lambda v: isinstance(v, bool),
     "object": lambda v: isinstance(v, dict),
     "array": lambda v: isinstance(v, list),
     "null": lambda v: v is None,

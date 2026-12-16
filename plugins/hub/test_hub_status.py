@@ -269,6 +269,7 @@ class SettingsWiringTests(_Settings):
                     "relay-group-list",
                     "relay-order",
                     "van",
+                    "armed",
                 )
             ],
         )
@@ -288,6 +289,7 @@ class SettingsWiringTests(_Settings):
                 "/var/lib/renewvan-hub/relay-group-list.json",
                 "/var/lib/renewvan-hub/relay-order.json",
                 "/var/lib/renewvan-hub/van.json",
+                "/var/lib/renewvan-hub/armed.json",
             ],
         )
 
@@ -727,3 +729,22 @@ class RelayOrderTests(_Settings):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ArmedTests(_Settings):
+    setting = hub_status.ARMED
+
+    def test_default_is_armed(self):
+        hub_status.on_connect(self.client, None, {}, 0)
+        self.assertIs(self.state(self.setting), True)
+
+    def test_a_boolean_is_a_valid_command(self):
+        self.send(self.setting, False)
+        self.assertEqual(self.setting.path.read_text(), "false")
+        self.assertIs(self.state(self.setting), False)
+        self.send(self.setting, True)
+        self.assertIs(self.state(self.setting), True)
+
+    def test_invalid_commands_are_ignored_and_change_nothing(self):
+        self.send(self.setting, False)
+        self.assert_ignored(self.setting, [b"", b'"false"', b"0", b"null", b"off"], False)
