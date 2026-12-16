@@ -119,6 +119,7 @@ class CredentialsTest(unittest.TestCase):
             "INFLUXDB_GRAFANA_TOKEN",
             "INFLUXDB_DASHBOARD_TOKEN",
             "GF_SECURITY_ADMIN_PASSWORD",
+            "GO2RTC_RTSP_PASSWORD",
         ):
             self.assertRegex(ENV_EXAMPLE, rf"(?m)^{name}=$")
 
@@ -265,6 +266,11 @@ class BrokerAccountsTest(unittest.TestCase):
         }
         self.assertEqual(
             {name for name, found in mounts.items() if found}, {"go2rtc", "caddy", "dashboard"}
+        )
+        # The RTSP restream listens on every Pi interface, so it needs a login too.
+        self.assertEqual(config["rtsp"]["password"], "${GO2RTC_RTSP_PASSWORD}")
+        self.assertTrue(
+            env_of("go2rtc")["GO2RTC_RTSP_PASSWORD"].startswith("${GO2RTC_RTSP_PASSWORD:?")
         )
         text = (ROOT / "docker" / "caddy" / "Caddyfile").read_text()
         self.assertIn("reverse_proxy unix//run/go2rtc/go2rtc.sock", text)

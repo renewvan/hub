@@ -545,6 +545,8 @@ services:
       # DHCP change is a .env edit, not a repo change.
       WS01_HOST: ${WS01_HOST:?set WS01_HOST to the WS01 camera's van-LAN address}
       GP5_HOST: ${GP5_HOST:?set GP5_HOST to the GP5 camera's van-LAN address}
+      # The RTSP restream's password (user renewvan), see docker/go2rtc.yaml.
+      GO2RTC_RTSP_PASSWORD: ${GO2RTC_RTSP_PASSWORD:?run bin/deploy.sh, which generates the go2rtc RTSP password}
     volumes:
       - ./docker/go2rtc.yaml:/config/go2rtc.yaml:ro
       - go2rtc-api:/run/go2rtc

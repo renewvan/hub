@@ -7,8 +7,9 @@
 streams:
   ws01_main: rtsp://${WS01_HOST}:8554/main # 1080p15 H.264 + G.711
   ws01_sub: rtsp://${WS01_HOST}:8554/sub # 360p15 H.264 + G.711; the future Frigate detect feed
-  gp5_main: rtsp://${GP5_HOST}:554/vs0 # 1080p20 H.264 + G.711a
-  gp5_sub: rtsp://${GP5_HOST}:554/vs1 # 360p20 H.264 + G.711a
+  # backchannel=0: without it go2rtc asks the GP5 for two-way audio and gets no audio track at all.
+  gp5_main: rtsp://${GP5_HOST}:554/vs0#backchannel=0 # 1080p20 H.264 + G.711a
+  gp5_sub: rtsp://${GP5_HOST}:554/vs1#backchannel=0 # 360p20 H.264 + G.711a
 
 # No TCP API: the API and live-view WebSocket only answer on a unix socket in the go2rtc-api
 # volume, which Caddy (behind the login, /go2rtc) and the dashboard nginx (the kiosk) proxy.
@@ -17,8 +18,13 @@ api:
   listen: ""
   unix_listen: /run/go2rtc/go2rtc.sock
 
+# The restream needs a login from the van LAN and the tailnet (anyone there could watch otherwise):
+# rtsp://renewvan:<GO2RTC_RTSP_PASSWORD>@<pi>:8554/<stream>. go2rtc exempts loopback, which its own
+# ffmpeg snapshots use.
 rtsp:
   listen: ":8554"
+  username: renewvan
+  password: ${GO2RTC_RTSP_PASSWORD}
 
 webrtc:
   listen: ":8555"

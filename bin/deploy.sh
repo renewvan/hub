@@ -450,6 +450,11 @@ if [[ "\$(docker compose exec -T login md5sum /app/login.py 2>/dev/null | cut -d
   echo "==> login.py changed: restarting login"
   docker compose restart login
 fi
+# go2rtc.yaml is a single-file bind mount as well: a changed stream list or RTSP setting needs a restart.
+if [[ "\$(docker compose exec -T go2rtc md5sum /config/go2rtc.yaml 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/go2rtc.yaml | cut -d' ' -f1)" ]]; then
+  echo "==> go2rtc.yaml changed: restarting go2rtc"
+  docker compose restart go2rtc
+fi
 REMOTE
 
 echo "==> Reloading kiosk browser"
