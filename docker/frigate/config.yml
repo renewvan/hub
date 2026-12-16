@@ -3,6 +3,9 @@
 # file is the source of truth, so edits made in Frigate's own settings UI are not saved.
 # Frigate substitutes only {FRIGATE_*} variables, which compose maps from .env.
 
+# The config schema version: without it Frigate tries to migrate (rewrite) this read-only file.
+version: 0.18-0
+
 # Frigate's raw MQTT, under driver-camera's subtree (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md):
 # driver-camera bridges it onto the camera entity. The `frigate` account may write only this prefix.
 mqtt:
