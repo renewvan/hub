@@ -81,9 +81,9 @@ class _FakeSocket:
 
 class DefaultRouteIpTests(unittest.TestCase):
     def test_returns_the_default_routes_source_address(self):
-        sock = _FakeSocket("192.168.10.50")
+        sock = _FakeSocket("192.0.2.50")
         with mock.patch.object(hub_status.socket, "socket", return_value=sock):
-            self.assertEqual(hub_status.default_route_ip(), "192.168.10.50")
+            self.assertEqual(hub_status.default_route_ip(), "192.0.2.50")
 
     def test_no_route_is_none_not_an_exception(self):
         sock = _FakeSocket(None, fail=True)
@@ -152,7 +152,7 @@ class DashboardVersionTests(unittest.TestCase):
 class HubStatusPayloadTests(unittest.TestCase):
     def test_payload_has_exactly_the_schema_fields(self):
         with (
-            mock.patch.object(hub_status, "default_route_ip", return_value="192.168.10.50"),
+            mock.patch.object(hub_status, "default_route_ip", return_value="192.0.2.50"),
             mock.patch.object(hub_status.socket, "gethostname", return_value="renewvan"),
             mock.patch.object(hub_status, "hub_version", return_value="v0.4.0"),
             mock.patch.object(hub_status, "dashboard_version", return_value="v0.38.0"),
@@ -161,7 +161,7 @@ class HubStatusPayloadTests(unittest.TestCase):
         self.assertEqual(
             payload,
             {
-                "ip": "192.168.10.50",
+                "ip": "192.0.2.50",
                 "hostname": "renewvan",
                 "version": "v0.4.0",
                 "dashboard_version": "v0.38.0",

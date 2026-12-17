@@ -182,8 +182,9 @@ grep -q '^VEDIRECT_CONFIG_PATH=' .env || echo 'VEDIRECT_CONFIG_PATH=/etc/renewva
 grep -q '^DASHBOARD_BASEMAP_PATH=' .env || echo 'DASHBOARD_BASEMAP_PATH=/etc/renewvan/dashboard/basemap.pmtiles' >> .env
 # Same for the video stack's camera addresses (go2rtc reads them through compose).
 grep -q '^WS01_HOST=' .env || sed -i 's/^CAMERA_HOST=/WS01_HOST=/' .env
-grep -q '^WS01_HOST=' .env || echo 'WS01_HOST=192.168.10.123' >> .env
-grep -q '^GP5_HOST=' .env || echo 'GP5_HOST=192.168.10.118' >> .env
+# No default address: it is the operator's network, so it never lives in the repo. Seed it empty.
+grep -q '^WS01_HOST=' .env || echo 'WS01_HOST=' >> .env
+grep -q '^GP5_HOST=' .env || echo 'GP5_HOST=' >> .env
 # The GP5's /ptz token has no default: it must match the camera's /conf/gp5_token, so seed it empty.
 grep -q '^GP5_TOKEN=' .env || echo 'GP5_TOKEN=' >> .env
 

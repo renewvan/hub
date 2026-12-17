@@ -208,7 +208,7 @@ def test_fleet_must_show_a_driver_with_an_ip_address(schema_copy: Path) -> None:
     assert "an IP address" in result.stdout
 
 
-@pytest.mark.parametrize("address", ["192.168.10.57", "10.0.0.2", "198.51.101.4"])
+@pytest.mark.parametrize("address", ["192.168.1.57", "10.0.0.2", "198.51.101.4"])
 def test_a_real_looking_ip_is_rejected(schema_copy: Path, address: str) -> None:
     edit_fleet(schema_copy, lambda f: driver(f, "esp32-demo")["info"].update(ip=address))
     result = run_validator(schema_copy)
