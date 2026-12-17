@@ -98,6 +98,14 @@
     # every signed-in user is a Frigate admin. Frigate serves under a prefix the Home Assistant way: the
     # prefix is stripped and X-Ingress-Path tells its UI where it lives. With the `frigate` profile off,
     # this answers 502.
+    # Frigate shares the hub's origin, and browsers (Safari above all) keep one icon per site, so after
+    # Frigate's UI the dashboard's tab showed Frigate's icon. Frigate's favicons are answered with
+    # Renewvan's: the site has one icon.
+    @frigateIcon path_regexp frigateIcon ^/frigate/assets/favicon-[^/]+\.(ico|svg)$
+    handle @frigateIcon {
+        rewrite * /favicon.{re.frigateIcon.1}
+        reverse_proxy dashboard:80
+    }
     redir /frigate /frigate/
     handle_path /frigate/* {
         reverse_proxy frigate:5000 {
