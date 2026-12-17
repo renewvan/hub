@@ -4,5 +4,5 @@
   "source": "https://github.com/renewvan/driver-esp32",
   "publishes": ["relay"],
   "version": "v0.3.1",
-  "ip": "192.168.10.256"
+  "ip": "192.0.2.256"
 }

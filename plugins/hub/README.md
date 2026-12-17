@@ -35,7 +35,7 @@ Publishes the Pi's own local-network address and the hub's and dashboard's versi
 
 ```json
 {
-  "ip": "192.168.10.50",
+  "ip": "192.0.2.50",
   "hostname": "renewvan",
   "version": "v0.4.0",
   "dashboard_version": "v0.38.0"
