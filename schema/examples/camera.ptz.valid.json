@@ -1,0 +1,11 @@
+{
+  "driver": "camera",
+  "name": "Front camera",
+  "reachable": true,
+  "stream_main": "gp5_main",
+  "stream_sub": "gp5_sub",
+  "pan_deg": 119,
+  "tilt_deg": 29,
+  "pan_max_deg": 355,
+  "tilt_max_deg": 85
+}

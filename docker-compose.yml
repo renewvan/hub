@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.51.3
+    image: ghcr.io/renewvan/dashboard:v0.52.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
@@ -562,7 +562,7 @@ services:
   # DESCRIBE on go2rtc's restream, reached on the host (go2rtc uses host networking) with the RTSP login.
   # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
   driver-camera:
-    image: ghcr.io/renewvan/driver-camera:v0.1.1
+    image: ghcr.io/renewvan/driver-camera:v0.2.0
     container_name: renewvan-camera
     restart: unless-stopped
     depends_on:
@@ -576,6 +576,9 @@ services:
       MQTT_USERNAME: ${MQTT_CAMERA_PASSWORD:+camera}
       MQTT_PASSWORD: ${MQTT_CAMERA_PASSWORD:-}
       GO2RTC_RTSP_PASSWORD: ${GO2RTC_RTSP_PASSWORD:?run bin/deploy.sh, which generates the go2rtc RTSP password}
+      # GP5 pan/tilt (hub#275): the firmware's /ptz API and its bearer token. Empty token = no pan/tilt.
+      GP5_HOST: ${GP5_HOST:-}
+      GP5_TOKEN: ${GP5_TOKEN:-}
     volumes:
       - ${CAMERA_CONFIG_PATH:-./config/camera/config.ini}:/app/config.ini:ro
       - go2rtc-api:/run/go2rtc:ro
