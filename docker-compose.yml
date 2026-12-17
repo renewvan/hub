@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.52.0
+    image: ghcr.io/renewvan/dashboard:v0.53.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
@@ -442,6 +442,9 @@ services:
       # (ADR 0025). It may only write the `set` topics.
       VITE_MQTT_USERNAME: ${MQTT_COMMAND_PASSWORD:+command}
       VITE_MQTT_PASSWORD: ${MQTT_COMMAND_PASSWORD:-}
+      # ntfy's read token (ADR 0041), in /env.js behind the login: a signed-in phone app takes it from
+      # there, as it takes the broker account. It can only read the `alerts` topic.
+      NTFY_TOKEN: ${NTFY_PHONE_TOKEN:-}
       # Read-only, bucket-scoped. The container's nginx injects it into /influx/api/v2/query for the
       # kiosk, which loads this container directly and so bypasses Caddy's /influx. Never sent to a
       # browser (docs/adr/0024-history-reaches-browsers-through-a-caddy-influx-proxy.md).

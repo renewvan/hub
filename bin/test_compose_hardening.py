@@ -184,6 +184,10 @@ class BrokerAccountsTest(unittest.TestCase):
                 self.assertIn(f"#     MQTT_USERNAME: {user}", text, client.key)
                 self.assertIn(f"#     MQTT_PASSWORD: {password}", text, client.key)
 
+    def test_dashboard_hands_phones_only_the_ntfy_read_token(self):
+        # ADR 0041: /env.js (behind the login) carries the read token, never the publish one.
+        self.assertEqual(env_of("dashboard")["NTFY_TOKEN"], "${NTFY_PHONE_TOKEN:-}")
+
     def test_dashboard_uses_the_command_account(self):
         self.assertEqual(self.BY_SERVICE["dashboard"].key, "command")
 
