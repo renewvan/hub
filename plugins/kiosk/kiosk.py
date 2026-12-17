@@ -21,8 +21,9 @@ normalized — the wire contract doesn't encode the attached panel's native
 brightness range). Writes the kernel backlight sysfs node
 (/sys/class/backlight/<id>/brightness, rescaled to the panel's native
 max_brightness) and publishes the resulting state retained. On startup,
-publishes the live sysfs reading (rescaled to 0-100), mirroring the
-display-power startup probe.
+sets the backlight to DEFAULT_BRIGHTNESS_PCT once per boot (the panel powers
+up at its driver default), then publishes the live sysfs reading (rescaled to
+0-100), mirroring the display-power startup probe.
 
 ## Auto-sleep idle timer
 
@@ -32,7 +33,7 @@ renewvan/hub/kiosk/display/auto-sleep-timeout-minutes/set  (integer, one of
 touch device already used for touch-to-wake; once the configured number of
 idle minutes elapses with the display on, the plugin sleeps the display
 itself (a host-local decision, not a remote command). Both settings default
-to disabled/5 if no retained value exists on startup.
+to enabled/5 if no retained value exists on startup.
 
 ## Touch-to-wake
 
@@ -107,8 +108,15 @@ TOPIC_AUTO_SLEEP_TIMEOUT_SET = "renewvan/hub/kiosk/display/auto-sleep-timeout-mi
 VALID_PAYLOADS = {"on", "off"}
 AUTO_SLEEP_TIMEOUT_CHOICES = {1, 5, 15, 30}
 
-DEFAULT_AUTO_SLEEP_ENABLED = False
+DEFAULT_AUTO_SLEEP_ENABLED = True
 DEFAULT_AUTO_SLEEP_TIMEOUT_MINUTES = 5
+DEFAULT_BRIGHTNESS_PCT = 20
+
+# Marker in systemd's RuntimeDirectory (tmpfs under /run, wiped on reboot):
+# present = this boot's default brightness was already applied.
+BRIGHTNESS_BOOT_MARKER = os.path.join(
+    os.environ.get("RUNTIME_DIRECTORY", "/tmp"), "brightness-default-applied"
+)
 
 # How long to wait after subscribing for a retained value to arrive before
 # concluding none exists and publishing the default. Topics with no hardware
@@ -296,6 +304,19 @@ def set_brightness_pct(pct: int) -> bool:
     except (OSError, ValueError, PermissionError) as exc:
         log.error("Failed to set brightness on %s: %s", device, exc)
         return False
+
+
+def apply_boot_brightness_default() -> None:
+    """Set DEFAULT_BRIGHTNESS_PCT once per boot, so plugin restarts and MQTT
+    reconnects keep whatever level the user chose since."""
+    if os.path.exists(BRIGHTNESS_BOOT_MARKER):
+        return
+    if set_brightness_pct(DEFAULT_BRIGHTNESS_PCT):
+        log.info("Applied boot default brightness: %d%%", DEFAULT_BRIGHTNESS_PCT)
+        try:
+            open(BRIGHTNESS_BOOT_MARKER, "w").close()
+        except OSError as exc:
+            log.warning("Cannot write %s: %s", BRIGHTNESS_BOOT_MARKER, exc)
 
 
 # ---------------------------------------------------------------------------
@@ -578,6 +599,7 @@ def on_connect(client: mqtt.Client, userdata, flags, rc, properties=None):
             repr(DISPLAY_QUERY_CMD) if DISPLAY_QUERY_CMD else "a readable backlight bl_power node",
         )
 
+    apply_boot_brightness_default()
     brightness = read_brightness_pct()
     if brightness is not None:
         client.publish(TOPIC_BRIGHTNESS_STATE, payload=json.dumps(brightness), qos=1, retain=True)

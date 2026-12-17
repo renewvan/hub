@@ -10,9 +10,9 @@ an idle-based auto-sleep timer.
 | `renewvan/hub/kiosk/display/power/set`                      | dashboard → plugin | no       | `"on"` or `"off"`                                                  |
 | `renewvan/hub/kiosk/display/power`                          | plugin → consumers | **yes**  | `"on"` or `"off"`                                                  |
 | `renewvan/hub/kiosk/display/brightness/set`                 | dashboard → plugin | no       | `integer` 0–100 (normalized, rescaled to the panel's native range) |
-| `renewvan/hub/kiosk/display/brightness`                     | plugin → consumers | **yes**  | `integer` 0–100                                                    |
+| `renewvan/hub/kiosk/display/brightness`                     | plugin → consumers | **yes**  | `integer` 0–100 (set to `20` once per boot)                        |
 | `renewvan/hub/kiosk/display/auto-sleep-enabled/set`         | dashboard → plugin | no       | `boolean`                                                          |
-| `renewvan/hub/kiosk/display/auto-sleep-enabled`             | plugin → consumers | **yes**  | `boolean` (default `false`)                                        |
+| `renewvan/hub/kiosk/display/auto-sleep-enabled`             | plugin → consumers | **yes**  | `boolean` (default `true`)                                         |
 | `renewvan/hub/kiosk/display/auto-sleep-timeout-minutes/set` | dashboard → plugin | no       | `integer`, one of `1`/`5`/`15`/`30`                                |
 | `renewvan/hub/kiosk/display/auto-sleep-timeout-minutes`     | plugin → consumers | **yes**  | `integer` (default `5`)                                            |
 

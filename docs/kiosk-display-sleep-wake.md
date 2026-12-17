@@ -86,11 +86,11 @@ alternative mechanism would be needed.
 
 ## Design decisions
 
-- **Auto-sleep is opt-in, off by default.** The original "manual button
+- **Auto-sleep is on by default (5 min).** The original "manual button
   only, no idle timeout" decision here assumed auto-sleep would surprise
-  an occupant still reading live data. That's still true for the
-  default — but a new `auto-sleep-enabled` setting (default `false`, see
-  `plugins/kiosk/README.md`) lets a user who wants it turn on an
+  an occupant still reading live data. The `auto-sleep-enabled` setting
+  (default `true`, see `plugins/kiosk/README.md`) now favours saving the
+  panel and battery; a user who wants it always on turns it off. It is an
   idle-timeout sleep (preset `1`/`5`/`15`/`30` minute options), reusing
   the existing touch-to-wake evdev monitor as the idle clock. Manual
   sleep/wake remains available regardless.
