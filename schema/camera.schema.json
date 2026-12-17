@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/camera.schema.json",
   "title": "camera",
-  "description": "v0.1 device-model entity: a camera on the van LAN, restreamed by the hub's go2rtc and, when Frigate runs, watched for people. Published under renewvan/entity/camera/<id>/<property> by one Driver, driver-camera (key `camera`), which bridges go2rtc and Frigate (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). The <id> is the go2rtc stream prefix (`ws01` for ws01_main/ws01_sub). Every property is retained. Video never travels on the bus: a consumer plays `stream_main`/`stream_sub` through the hub's same-origin /go2rtc, and derives a still as /go2rtc/api/frame.jpeg?src=<stream_sub>. Without Frigate the Driver omits `person`, `motion` and `last_detection`.",
+  "description": "v0.1 device-model entity: a camera on the van LAN, restreamed by the hub's go2rtc and, when Frigate runs, watched for people. Published under renewvan/entity/camera/<id>/<property> by one Driver, driver-camera (key `camera`), which bridges go2rtc and Frigate (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). The <id> is the go2rtc stream prefix (`ws01` for ws01_main/ws01_sub). Every property is retained. Video never travels on the bus: a consumer plays `stream_main`/`stream_sub` through the hub's same-origin /go2rtc, and derives a still as /go2rtc/api/frame.jpeg?src=<stream_sub>. Without Frigate the Driver omits `person`, `motion` and `last_detection`. A pan/tilt camera also publishes `pan_deg`/`tilt_deg` (+ `pan_max_deg`/`tilt_max_deg`) and takes the Commands pan_deg/set, tilt_deg/set (absolute degrees) and home/set (`true`: re-home, a recalibration). No presets or speed in v1. Commands are never replayed after a Driver restart.",
   "type": "object",
   "properties": {
     "driver": {
@@ -74,6 +74,30 @@
       },
       "required": ["id", "label", "started_at", "ended_at", "snapshot", "clip"],
       "additionalProperties": false
+    },
+    "pan_deg": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 360,
+      "description": "Optional, retained (pan/tilt cameras only: today the GP5). Pan angle in whole degrees, 0..pan_max_deg, as read back from the camera, never the commanded value. A camera that publishes it can be moved. Command: pan_deg/set with an absolute number of degrees (never a relative step); the Driver clamps it to 0..pan_max_deg and drops non-numbers, and drops it while the camera isn't reachable (hub#269)."
+    },
+    "tilt_deg": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 180,
+      "description": "Optional, retained. Tilt angle in whole degrees, 0..tilt_max_deg, read back like pan_deg. Command: tilt_deg/set, same rules as pan_deg/set."
+    },
+    "pan_max_deg": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 360,
+      "description": "Optional, retained. The pan range's upper end in degrees (355 on the GP5). Identity field."
+    },
+    "tilt_max_deg": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 180,
+      "description": "Optional, retained. The tilt range's upper end in degrees (85 on the GP5). Identity field."
     }
   },
   "required": ["driver", "reachable", "stream_main", "stream_sub"],

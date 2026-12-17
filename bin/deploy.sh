@@ -184,6 +184,8 @@ grep -q '^DASHBOARD_BASEMAP_PATH=' .env || echo 'DASHBOARD_BASEMAP_PATH=/etc/ren
 grep -q '^WS01_HOST=' .env || sed -i 's/^CAMERA_HOST=/WS01_HOST=/' .env
 grep -q '^WS01_HOST=' .env || echo 'WS01_HOST=192.168.10.123' >> .env
 grep -q '^GP5_HOST=' .env || echo 'GP5_HOST=192.168.10.118' >> .env
+# The GP5's /ptz token has no default: it must match the camera's /conf/gp5_token, so seed it empty.
+grep -q '^GP5_TOKEN=' .env || echo 'GP5_TOKEN=' >> .env
 
 # The Basemap is bind-mounted as a single file. If the source is missing Docker creates a
 # root-owned *directory* there and nginx answers 301 instead of serving the file. Create an

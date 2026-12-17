@@ -576,6 +576,9 @@ services:
       MQTT_USERNAME: ${MQTT_CAMERA_PASSWORD:+camera}
       MQTT_PASSWORD: ${MQTT_CAMERA_PASSWORD:-}
       GO2RTC_RTSP_PASSWORD: ${GO2RTC_RTSP_PASSWORD:?run bin/deploy.sh, which generates the go2rtc RTSP password}
+      # GP5 pan/tilt (hub#275): the firmware's /ptz API and its bearer token. Empty token = no pan/tilt.
+      GP5_HOST: ${GP5_HOST:-}
+      GP5_TOKEN: ${GP5_TOKEN:-}
     volumes:
       - ${CAMERA_CONFIG_PATH:-./config/camera/config.ini}:/app/config.ini:ro
       - go2rtc-api:/run/go2rtc:ro

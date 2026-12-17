@@ -1,0 +1,8 @@
+{
+  "driver": "camera",
+  "reachable": true,
+  "stream_main": "gp5_main",
+  "stream_sub": "gp5_sub",
+  "pan_deg": 119.5,
+  "pan_max_deg": 355
+}
