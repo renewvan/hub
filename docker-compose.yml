@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.51.3
+    image: ghcr.io/renewvan/dashboard:v0.52.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
@@ -562,7 +562,7 @@ services:
   # DESCRIBE on go2rtc's restream, reached on the host (go2rtc uses host networking) with the RTSP login.
   # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
   driver-camera:
-    image: ghcr.io/renewvan/driver-camera:v0.1.1
+    image: ghcr.io/renewvan/driver-camera:v0.2.0
     container_name: renewvan-camera
     restart: unless-stopped
     depends_on:
