@@ -146,6 +146,16 @@ class BrightnessRescaleTests(unittest.TestCase):
         self.assertTrue(nk.set_brightness_pct(120))
         self.assertEqual(Path(nk._resolve_backlight_device(), "brightness").read_text(), "255")
 
+    def test_boot_default_applies_once_per_boot(self):
+        orig_marker = nk.BRIGHTNESS_BOOT_MARKER
+        nk.BRIGHTNESS_BOOT_MARKER = str(Path(self._tmp.name, "marker"))
+        self.addCleanup(setattr, nk, "BRIGHTNESS_BOOT_MARKER", orig_marker)
+        nk.apply_boot_brightness_default()
+        self.assertEqual(nk.read_brightness_pct(), nk.DEFAULT_BRIGHTNESS_PCT)
+        nk.set_brightness_pct(70)  # user's choice survives a plugin restart
+        nk.apply_boot_brightness_default()
+        self.assertEqual(nk.read_brightness_pct(), 70)
+
 
 class AutoSleepStateTopicTests(unittest.TestCase):
     """A retained value on the state topic follows the same rule as the

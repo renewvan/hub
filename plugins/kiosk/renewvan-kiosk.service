@@ -6,6 +6,9 @@ After=network.target mosquitto.service
 [Service]
 SupplementaryGroups=input video
 User=@SERVICE_USER@
+# /run/renewvan-kiosk survives service restarts, not reboots (boot-brightness marker).
+RuntimeDirectory=renewvan-kiosk
+RuntimeDirectoryPreserve=yes
 EnvironmentFile=-/etc/renewvan/kiosk.env
 ExecStart=/opt/renewvan/venvs/kiosk/bin/python /opt/renewvan/plugins/kiosk/kiosk.py
 Restart=on-failure
