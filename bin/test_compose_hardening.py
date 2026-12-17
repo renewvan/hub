@@ -298,6 +298,14 @@ class BrokerAccountsTest(unittest.TestCase):
         self.assertLess(text.index("forward_auth @private"), text.index("handle_path /frigate/*"))
         self.assertIn("reverse_proxy frigate:5000", text)
 
+    def test_frigates_favicons_are_renewvans(self):
+        # One origin, one icon: browsers that cache an icon per site would otherwise show
+        # Frigate's on the dashboard's tab.
+        text = (ROOT / "docker" / "caddy" / "Caddyfile").read_text()
+        self.assertIn(r"path_regexp frigateIcon ^/frigate/assets/favicon-[^/]+\.(ico|svg)$", text)
+        self.assertIn("rewrite * /favicon.{re.frigateIcon.1}", text)
+        self.assertLess(text.index("handle @frigateIcon"), text.index("handle_path /frigate/*"))
+
     def test_compose_mounts_the_in_repo_caddyfile(self):
         # The Caddyfile describes hub routes, so the hub owns it (docs/adr/0032): deploy ships it
         # with docker/, and needs no sibling app checkout.
