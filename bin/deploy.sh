@@ -186,6 +186,9 @@ grep -q '^WS01_HOST=' .env || sed -i 's/^CAMERA_HOST=/WS01_HOST=/' .env
 grep -q '^WS01_HOST=' .env || echo 'WS01_HOST=' >> .env
 grep -q '^WS01_RTSP_PASSWORD=' .env || echo 'WS01_RTSP_PASSWORD=' >> .env
 grep -q '^GP5_HOST=' .env || echo 'GP5_HOST=' >> .env
+# Each camera's model for its device page (hub#312): the operator's hardware, so seed it empty.
+grep -q '^WS01_MODEL=' .env || echo 'WS01_MODEL=' >> .env
+grep -q '^GP5_MODEL=' .env || echo 'GP5_MODEL=' >> .env
 # The GP5's /ptz token has no default: it must match the camera's /conf/gp5_token, so seed it empty.
 grep -q '^GP5_TOKEN=' .env || echo 'GP5_TOKEN=' >> .env
 

@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://renewvan.dev/schema/camera.schema.json",
   "title": "camera",
-  "description": "v0.1 device-model entity: a camera on the van LAN, restreamed by the hub's go2rtc and, when Frigate runs, watched for people. Published under renewvan/entity/camera/<id>/<property> by one Driver, driver-camera (key `camera`), which bridges go2rtc and Frigate (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). The <id> is the go2rtc stream prefix (`ws01` for ws01_main/ws01_sub). Every property is retained. Video never travels on the bus: a consumer plays `stream_main`/`stream_sub` through the hub's same-origin /go2rtc, and derives a still as /go2rtc/api/frame.jpeg?src=<stream_sub>. Without Frigate the Driver omits `person`, `motion` and `last_detection`. A pan/tilt camera also publishes `pan_deg`/`tilt_deg` (+ `pan_max_deg`/`tilt_max_deg`) and takes the Commands pan_deg/set, tilt_deg/set (absolute degrees) and home/set (`true`: re-home, a recalibration). No presets or speed in v1. Commands are never replayed after a Driver restart.",
+  "description": "v0.1 device-model entity: a camera on the van LAN, restreamed by the hub's go2rtc and, when Frigate runs, watched for people. Published under renewvan/entity/camera/<id>/<property> by one Driver, driver-camera (key `camera`), which bridges go2rtc and Frigate (docs/adr/0040-cameras-are-an-entity-bridged-by-one-driver.md). The <id> is the go2rtc stream prefix (`ws01` for ws01_main/ws01_sub). Every property is retained. Video never travels on the bus: a consumer plays `stream_main`/`stream_sub` through the hub's same-origin /go2rtc, and derives a still as /go2rtc/api/frame.jpeg?src=<stream_sub>. Without Frigate the Driver omits `person`, `motion`, `detecting` and `last_detection`. A pan/tilt camera also publishes `pan_deg`/`tilt_deg` (+ `pan_max_deg`/`tilt_max_deg`) and takes the Commands pan_deg/set, tilt_deg/set (absolute degrees) and home/set (`true`: re-home, a recalibration). No presets or speed in v1. For the camera's device page it may also publish `ip`, `model`, `detecting` and `stream_main_format`/`stream_sub_format` (hub#312). Commands are never replayed after a Driver restart.",
   "type": "object",
   "properties": {
     "driver": {
@@ -14,6 +14,16 @@
       "type": "string",
       "minLength": 1,
       "description": "Optional, retained. Human-readable label (e.g. 'Rear camera'), from the Driver's config, published as renewvan/entity/camera/<id>/name. Identity field. No name/set Command in v1."
+    },
+    "ip": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional, retained. The camera's van-LAN address, from `<ID>_HOST` in the hub's .env (the same value go2rtc dials). Shown on the camera's device page. Identity field."
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional, retained. The camera's model (e.g. 'WS01'), from `<ID>_MODEL` in the hub's .env. Identity field."
     },
     "reachable": {
       "type": "boolean",
@@ -29,6 +39,14 @@
       "pattern": "^[a-z0-9][a-z0-9_-]*$",
       "description": "go2rtc source name of the low-resolution stream (e.g. 'ws01_sub'): the tile/preview stream, the source of the derived still, and Frigate's detect feed. Identity field."
     },
+    "stream_main_format": {
+      "$ref": "#/definitions/stream_format",
+      "description": "Optional, retained. The full-resolution stream's format (hub#312): video codec, size, fps when known, audio codec or null. Codecs use go2rtc's names, from its DESCRIBE SDP; width, height and fps from the stream's first in-band H.264 SPS, read once per reachable spell. Deleted while the camera isn't reachable, so it is never stale. Consumers render it as words ('1080p · 15 fps · H.264 · G.711 audio')."
+    },
+    "stream_sub_format": {
+      "$ref": "#/definitions/stream_format",
+      "description": "Optional, retained. The low-resolution stream's format (hub#312): video codec, size, fps when known, audio codec or null. Codecs use go2rtc's names, from its DESCRIBE SDP; width, height and fps from the stream's first in-band H.264 SPS, read once per reachable spell. Deleted while the camera isn't reachable, so it is never stale. Consumers render it as words ('1080p · 15 fps · H.264 · G.711 audio')."
+    },
     "person": {
       "type": "boolean",
       "description": "Optional (only with Frigate). A person is in view now."
@@ -36,6 +54,10 @@
     "motion": {
       "type": "boolean",
       "description": "Optional (only with Frigate). Motion in view now."
+    },
+    "detecting": {
+      "type": "boolean",
+      "description": "Optional (only with Frigate). Whether Frigate's person detection is on for this camera (its detect/state). Absent without Frigate."
     },
     "last_detection": {
       "type": "object",
@@ -101,5 +123,39 @@
     }
   },
   "required": ["driver", "reachable", "stream_main", "stream_sub"],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "definitions": {
+    "stream_format": {
+      "type": "object",
+      "properties": {
+        "video": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9-]*$",
+          "description": "Video codec in go2rtc's naming, e.g. 'H264'."
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Picture width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Picture height in pixels."
+        },
+        "fps": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional: frames per second, only when the stream states it."
+        },
+        "audio": {
+          "type": ["string", "null"],
+          "pattern": "^[A-Z0-9][A-Z0-9-]*$",
+          "description": "Audio codec in go2rtc's naming (e.g. 'PCMU', 'PCMA'), or null when the stream has no audio."
+        }
+      },
+      "required": ["video", "width", "height", "audio"],
+      "additionalProperties": false
+    }
+  }
 }

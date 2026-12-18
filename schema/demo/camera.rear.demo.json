@@ -6,11 +6,28 @@
   "initial": {
     "driver": "camera",
     "name": "Rear camera",
+    "ip": "192.0.2.30",
+    "model": "WS01",
     "reachable": true,
     "stream_main": "rear_main",
     "stream_sub": "rear_sub",
+    "stream_main_format": {
+      "video": "H264",
+      "width": 1920,
+      "height": 1080,
+      "fps": 15,
+      "audio": "PCMU"
+    },
+    "stream_sub_format": {
+      "video": "H264",
+      "width": 640,
+      "height": 360,
+      "fps": 15,
+      "audio": "PCMU"
+    },
     "person": false,
     "motion": false,
+    "detecting": true,
     "last_detection": {
       "id": "demo-1",
       "label": "person",
@@ -21,7 +38,12 @@
     }
   },
   "timeline": [
-    { "t": 30, "set": { "motion": true } },
+    {
+      "t": 30,
+      "set": {
+        "motion": true
+      }
+    },
     {
       "t": 35,
       "set": {

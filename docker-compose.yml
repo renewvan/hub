@@ -586,6 +586,10 @@ services:
       # GP5 pan/tilt (hub#275): the firmware's /ptz API and its bearer token. Empty token = no pan/tilt.
       GP5_HOST: ${GP5_HOST:-}
       GP5_TOKEN: ${GP5_TOKEN:-}
+      # Each camera's `ip` and `model` on its device page (hub#312): <ID>_HOST and <ID>_MODEL.
+      WS01_HOST: ${WS01_HOST:-}
+      WS01_MODEL: ${WS01_MODEL:-}
+      GP5_MODEL: ${GP5_MODEL:-}
     volumes:
       - ${CAMERA_CONFIG_PATH:-./config/camera/config.ini}:/app/config.ini:ro
       - go2rtc-api:/run/go2rtc:ro

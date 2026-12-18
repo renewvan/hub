@@ -1,0 +1,20 @@
+{
+  "driver": "camera",
+  "name": "Front camera",
+  "ip": "192.0.2.20",
+  "model": "GP5",
+  "reachable": true,
+  "stream_main": "gp5_main",
+  "stream_sub": "gp5_sub",
+  "stream_main_format": {
+    "video": "H264",
+    "width": 1920,
+    "height": 1080,
+    "fps": 20,
+    "audio": "PCMA"
+  },
+  "stream_sub_format": { "video": "H264", "width": 640, "height": 360, "audio": null },
+  "person": false,
+  "motion": false,
+  "detecting": true
+}
