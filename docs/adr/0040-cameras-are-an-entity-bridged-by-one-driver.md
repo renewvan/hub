@@ -60,6 +60,15 @@ snapshot and clip paths.
 - **A `snapshot` property with a URL or image bytes.** The still is derivable from `stream_sub`,
   and bytes on a retained topic would bloat every subscriber's connect.
 
+## Amendment (2026-12-18): `reachable` means "go2rtc gets video from it"
+
+`reachable` no longer only means "the camera answers DESCRIBE". It means go2rtc gets video from
+the camera: a stream whose active go2rtc producer receives no new video for 2 polls is stalled,
+and its camera reads `reachable: false`. driver-camera may then restart go2rtc
+(`POST /api/restart`, the only recovery go2rtc v1.9.15 has for one stuck producer), which briefly
+drops every viewer, Frigate and the GP5. At most once per 10 min, and after 3 restarts in a row
+without video it stops until video returns. The wire format is unchanged (hub#309).
+
 ## Later, non-breaking
 
 Optional `pan_deg`/`tilt_deg` and their `/set` Commands for the GP5 (hub#269), a `name/set`
