@@ -72,7 +72,8 @@ without video it stops until video returns. The wire format is unchanged (hub#30
 ## Later, non-breaking
 
 Optional `pan_deg`/`tilt_deg` and their `/set` Commands for the GP5 (hub#269), a `name/set`
-Command, and Detection labels other than `person`.
+Command, and Detection labels other than `person`. Landed for the camera device page (hub#312):
+optional `ip`, `model`, `detecting` and `stream_main_format`/`stream_sub_format`.
 
 ## Why this is an ADR
 
