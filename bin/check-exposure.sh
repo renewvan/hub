@@ -6,9 +6,10 @@
 #   2. The login gate (ADR 0029): /influx and /mqtt answer 401 with no login. With the login
 #      (CHECK_EXPOSURE_PASSWORD, user renewvan; signs in for a session cookie) /influx answers a query (Caddy injects the read-only token).
 #      /go2rtc (camera API) likewise: 401 without, 200 with; and go2rtc's old :1984 refuses connections.
+#      ntfy (:2586, ADR 0041) refuses an anonymous read of the alerts topic and serves no web UI.
 #   3. A write through /influx is rejected (only POST /api/v2/query is forwarded).
 #
-#   4. (--published, run ON the Pi) Caddy's 443 and 80 are published on specific addresses only, never
+#   4. (--published, run ON the Pi) Caddy's 443 and 80, and ntfy's 2586, are published on specific addresses only, never
 #      0.0.0.0 / [::] (docs/adr/0025-broker-has-per-client-accounts-and-anonymous-read-only.md).
 #      From a second host a wildcard publish is indistinguishable from the LAN bind, so this one
 #      reads the container's port mappings (CONTAINER_CLI, default docker).
@@ -23,19 +24,20 @@ FAILED=0
 pass() { printf 'ok    %s\n' "$*"; }
 fail() { printf 'FAIL  %s\n' "$*" >&2; FAILED=1; }
 
-# Fails on any all-interface publish of 443 or 80 (80 is only Caddy's redirect to https); reads
-# `docker port` lines like `443/tcp -> 10.0.0.5:443`.
+# Fails on any all-interface publish of Caddy's 443 or 80 (80 is only its redirect to https) or of
+# ntfy (container port 80, published as 2586); reads `docker port` lines like `443/tcp -> 10.0.0.5:443`.
 check_published() {
-  local cli="${CONTAINER_CLI:-docker}" out port
-  for port in 443 80; do
-    if ! out="$("${cli}" port renewvan-caddy "${port}/tcp" 2>&1)"; then
-      fail "cannot read renewvan-caddy's published ports (${cli} port: ${out})"
+  local cli="${CONTAINER_CLI:-docker}" out target container port
+  for target in renewvan-caddy:443 renewvan-caddy:80 renewvan-ntfy:80; do
+    container="${target%:*}" port="${target#*:}"
+    if ! out="$("${cli}" port "${container}" "${port}/tcp" 2>&1)"; then
+      fail "cannot read ${container}'s published ports (${cli} port: ${out})"
     elif [[ -z "${out}" ]]; then
-      fail "renewvan-caddy publishes nothing on ${port}"
+      fail "${container} publishes nothing on ${port}"
     elif printf '%s\n' "${out}" | grep -Eq '(^|-> )(0\.0\.0\.0|\[::\]|::):'; then
-      fail "Caddy ${port} is published on every interface: ${out//$'\n'/, }"
+      fail "${container} ${port} is published on every interface: ${out//$'\n'/, }"
     else
-      pass "Caddy ${port} is published on specific addresses only: ${out//$'\n'/, }"
+      pass "${container} ${port} is published on specific addresses only: ${out//$'\n'/, }"
     fi
   done
 }
@@ -98,6 +100,20 @@ else
   fail "/go2rtc without a login returned ${code:-no response}, expected 401"
 fi
 
+# ntfy (ADR 0041): deny-all, so an anonymous read of the alerts topic is refused, and no web UI.
+code="$(curl -s -m 15 -o /dev/null -w '%{http_code}' "http://${HOST}:2586/alerts/json?poll=1" || true)"
+if [[ "${code}" == "401" || "${code}" == "403" ]]; then
+  pass "ntfy refuses an anonymous read of alerts (${code})"
+else
+  fail "ntfy anonymous read of alerts returned ${code:-no response}, expected 401 or 403"
+fi
+code="$(curl -s -m 15 -o /dev/null -w '%{http_code}' "http://${HOST}:2586/config.js" || true)"
+if [[ "${code}" == "404" ]]; then
+  pass "ntfy serves no web UI (404)"
+else
+  fail "ntfy's web UI config answered ${code:-no response}, expected 404 (NTFY_WEB_ROOT: disable)"
+fi
+
 # A page navigation without the login must be sent to the login page, not served (302), and the login
 # endpoint must not trigger the browser's native Basic popup (no WWW-Authenticate header anywhere).
 code="$(curl -sk -m 15 -o /dev/null -w '%{http_code}' -H 'Accept: text/html' "https://${HOST}/relays" || true)"
@@ -155,7 +171,7 @@ else
 fi
 
 if [[ "${FAILED}" == "0" ]]; then
-  echo "Also run 'bin/check-exposure.sh --published' on the Pi (Caddy 443 must not bind every interface)."
+  echo "Also run 'bin/check-exposure.sh --published' on the Pi (Caddy and ntfy must not bind every interface)."
   echo "All exposure checks passed."
 else
   echo "Exposure checks FAILED." >&2

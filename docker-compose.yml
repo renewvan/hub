@@ -663,6 +663,8 @@ services:
     environment:
       NTFY_BASE_URL: http://${TAILSCALE_BIND_ADDR:-127.0.0.1}:2586
       NTFY_LISTEN_HTTP: ":80"
+      # No web UI: the phones use the API, and browser notifications would need HTTPS (hub#310).
+      NTFY_WEB_ROOT: disable
       # 12 h of messages, so a phone that was out of coverage catches up with `since=<last id>`.
       NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
       NTFY_CACHE_DURATION: 12h

@@ -76,7 +76,10 @@ class ExposureTest(unittest.TestCase):
         script = (ROOT / "bin" / "check-exposure.sh").read_text()
         self.assertIn("--published", script)
         self.assertIn("renewvan-caddy", script)
-        self.assertIn("for port in 443 80", script)
+        for target in ("renewvan-caddy:443", "renewvan-caddy:80", "renewvan-ntfy:80"):
+            self.assertIn(target, script)
+        self.assertIn(":2586/alerts/json", script)  # hub#310: anonymous read refused
+        self.assertEqual(env_of("ntfy")["NTFY_WEB_ROOT"], "disable")
         # --published runs on the Pi, so deploy must ship the script there
         deploy = (ROOT / "bin" / "deploy.sh").read_text()
         self.assertRegex(deploy, r"rsync -az [^\n]*bin/check-exposure\.sh [^\n]*/bin/")
