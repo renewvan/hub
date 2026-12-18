@@ -547,6 +547,8 @@ services:
       # The cameras' van-LAN addresses, set in .env (seeded empty by bin/deploy.sh) so a camera
       # DHCP change is a .env edit, not a repo change. Empty = that camera's streams stay down.
       WS01_HOST: ${WS01_HOST:-}
+      # SECRET: the WS01's RTSP password (user admin), set in .env; never in the repo.
+      WS01_RTSP_PASSWORD: ${WS01_RTSP_PASSWORD:-}
       GP5_HOST: ${GP5_HOST:-}
       # The RTSP restream's password (user renewvan), see docker/go2rtc.yaml.
       GO2RTC_RTSP_PASSWORD: ${GO2RTC_RTSP_PASSWORD:?run bin/deploy.sh, which generates the go2rtc RTSP password}

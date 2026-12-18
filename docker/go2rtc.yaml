@@ -4,9 +4,10 @@
 # (gp5_ipcd, Anyka RTSP server) on 554 with /vs0 and /vs1 (it ignores other paths).
 # WS01_HOST and GP5_HOST come from the container environment (compose -> .env, set by the
 # operator; bin/deploy.sh seeds them empty): a camera DHCP change is a .env edit, not a repo change.
+# The WS01's RTSP needs its login (user admin, WS01_RTSP_PASSWORD in .env, never in the repo).
 streams:
-  ws01_main: rtsp://${WS01_HOST}:8554/main # 1080p15 H.264 + G.711
-  ws01_sub: rtsp://${WS01_HOST}:8554/sub # 360p15 H.264 + G.711; the future Frigate detect feed
+  ws01_main: rtsp://admin:${WS01_RTSP_PASSWORD}@${WS01_HOST}:8554/main # 1080p15 H.264 + G.711
+  ws01_sub: rtsp://admin:${WS01_RTSP_PASSWORD}@${WS01_HOST}:8554/sub # 360p15 H.264 + G.711; Frigate's detect feed
   # backchannel=0: without it go2rtc asks the GP5 for two-way audio and gets no audio track at all.
   gp5_main: rtsp://${GP5_HOST}:554/vs0#backchannel=0 # 1080p20 H.264 + G.711a
   gp5_sub: rtsp://${GP5_HOST}:554/vs1#backchannel=0 # 360p20 H.264 + G.711a
