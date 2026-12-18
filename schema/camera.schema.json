@@ -17,7 +17,7 @@
     },
     "reachable": {
       "type": "boolean",
-      "description": "Whether the camera itself answers (go2rtc gets its stream). false while the camera is unpowered or off the LAN, with the Driver still online. A deliberate per-entity exception to ADR 0027's Driver-level health: one Driver serves several cameras, and 'offline' stays the Driver's health word (ADR 0040)."
+      "description": "Whether go2rtc gets video from the camera: it answers and no stream with an active producer has stalled (no new video for about 60 s; driver-camera then restarts go2rtc, hub#309). false while the camera is unpowered, off the LAN or stalled, with the Driver still online. A deliberate per-entity exception to ADR 0027's Driver-level health: one Driver serves several cameras, and 'offline' stays the Driver's health word (ADR 0040)."
     },
     "stream_main": {
       "type": "string",

@@ -565,9 +565,11 @@ services:
   # camera (<id>_main + <id>_sub) as renewvan/entity/camera/<id>/..., and bridges Frigate's raw MQTT once
   # Frigate runs. It lists streams on go2rtc's API socket (read-only) and decides `reachable` with an RTSP
   # DESCRIBE on go2rtc's restream, reached on the host (go2rtc uses host networking) with the RTSP login.
+  # A stream with no new video for 2 polls is stalled: the camera reads unreachable and driver-camera
+  # restarts go2rtc over the socket (POST /api/restart, max 1 per 10 min; hub#309).
   # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
   driver-camera:
-    image: ghcr.io/renewvan/driver-camera:v0.2.0
+    image: ghcr.io/renewvan/driver-camera:v0.3.0
     container_name: renewvan-camera
     restart: unless-stopped
     depends_on:
