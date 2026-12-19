@@ -429,7 +429,7 @@ services:
   # own Dockerfile), connecting client-side over MQTT-over-WebSocket —
   # not a polling backend.
   dashboard:
-    image: ghcr.io/renewvan/dashboard:v0.55.0
+    image: ghcr.io/renewvan/dashboard:v0.56.0
     container_name: renewvan-dashboard
     restart: unless-stopped
     # Loopback only: the kiosk browser (renewvan-kiosk-browser.sh, KIOSK_URL=http://localhost) reads
@@ -697,7 +697,7 @@ services:
   # compose network, and links to the event at HUB_URL (the hub's Tailscale name, behind the login). It remembers
   # what it pushed in the notifier-data volume, so a restart re-sends nothing.
   notifier:
-    image: ghcr.io/renewvan/notifier:v0.50.0
+    image: ghcr.io/renewvan/notifier:v0.56.0
     container_name: renewvan-notifier
     restart: unless-stopped
     depends_on:
