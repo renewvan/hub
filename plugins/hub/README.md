@@ -207,7 +207,7 @@ A client changes one detail by publishing `{"field": "name", "value": "Bluey"}` 
 
 ### `renewvan/hub/armed`
 
-Whether the notifier pushes person Detections to the phones ([ADR 0041](../../docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md)). It gates that alert only: tank, starter battery and camera-unreachable alerts are always pushed.
+Whether the notifier pushes person Detections to the phones ([ADR 0041](../../docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md)). It gates that alert only: tank, starter battery, Driver-offline and camera-unreachable alerts are always pushed.
 
 **Payload** (JSON boolean, `schema/hub-armed.schema.json`): `true` (armed) or `false`. Default `true`.
 

@@ -17,7 +17,7 @@ Tailscale down). Its in-app alert log still runs the core rules locally, under t
 
 ## What is pushed
 
-- **Every core alert**: a tank alarm, the starter battery low. Each one is sent once when it opens.
+- **Every core alert**: a tank alarm, the starter battery low, a Driver offline for 60 s (added later, renewvan/apps). Each one is sent once when it opens.
   When it resolves, it is cleared, which removes the phone's notification.
 - **Camera unreachable**: `reachable` has been false for 2 minutes or more. It is sent at low
   priority, and when the camera answers again a quiet "back" message replaces it.
