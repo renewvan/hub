@@ -107,7 +107,7 @@ One person sighting on one Camera, from its start to its end: `id`, `label` (`pe
 _Avoid_: Event (Frigate's word, and too generic on the bus), alert (what the notifier sends about a Detection), motion (a separate, lower-level property).
 
 **Alert**:
-Something the van needs its owner to know, raised by the shared rules (`@renewvan/core/alerts`): a tank alarm, the starter battery low, and on the hub two camera ones, a person **Detection** (gated by **Armed**) and a **Camera** unreachable for 2 minutes. The hub's notifier pushes them to the phones through its self-hosted ntfy, once per alert id, and clears each one when it resolves. A phone raises only the alerts about its own link (hub connection lost, Tailscale down). See `docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md`.
+Something the van needs its owner to know, raised by the shared rules (`@renewvan/core/alerts`): a tank alarm, the starter battery low, a **Driver** offline for 60 s, and on the hub two camera ones, a person **Detection** (gated by **Armed**) and a **Camera** unreachable for 2 minutes. The hub's notifier pushes them to the phones through its self-hosted ntfy, once per alert id, and clears each one when it resolves. A phone raises only the alerts about its own link (hub connection lost, Tailscale down). See `docs/adr/0041-alerts-are-pushed-from-the-hub-through-self-hosted-ntfy.md`.
 _Avoid_: Notification (how an alert reaches a phone, not the alert), event (Frigate's word).
 
 **Armed** (`renewvan/hub/armed`):
