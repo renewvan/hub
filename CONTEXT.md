@@ -103,7 +103,7 @@ A camera on the van LAN, published by `driver-camera` (key `camera`), which brid
 _Avoid_: Stream, feed (a camera has two streams; the entity is the camera); NVR (Frigate's role, not the entity).
 
 **Detection**:
-One person sighting on one Camera, from its start to its end: `id`, `label` (`person` in v1), `started_at`, `ended_at` (`null` while ongoing), and hub-relative `snapshot` and `clip` paths. A Camera publishes its most recent one as `last_detection`, retained; consumers dedupe by `id`, so a retained replay is never a new sighting.
+One person sighting on one Camera, from its start to its end: `id`, `label` (`person` in v1), `started_at`, `ended_at` (`null` while ongoing), and hub-relative `snapshot` and `clip` paths. A Camera publishes its most recent one as `last_detection`, retained; consumers dedupe by `id`, so a retained replay is never a new sighting. A sighting becomes a Detection only once Frigate will keep it (it has a snapshot or a clip, from the person's first movement): Frigate deletes one with neither, a "person" that never moved, so it is never published or pushed.
 _Avoid_: Event (Frigate's word, and too generic on the bus), alert (what the notifier sends about a Detection), motion (a separate, lower-level property).
 
 **Alert**:
