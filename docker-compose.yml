@@ -569,7 +569,7 @@ services:
   # restarts go2rtc over the socket (POST /api/restart, max 1 per 10 min; hub#309).
   # [mqtt] (the `camera` account) is in the bind-mounted config.ini.
   driver-camera:
-    image: ghcr.io/renewvan/driver-camera:v0.4.0
+    image: ghcr.io/renewvan/driver-camera:v0.4.1
     container_name: renewvan-camera
     restart: unless-stopped
     depends_on:
@@ -697,7 +697,7 @@ services:
   # compose network, and links to the event at HUB_URL (the hub's Tailscale name, behind the login). It remembers
   # what it pushed in the notifier-data volume, so a restart re-sends nothing.
   notifier:
-    image: ghcr.io/renewvan/notifier:v0.56.0
+    image: ghcr.io/renewvan/notifier:v0.56.1
     container_name: renewvan-notifier
     restart: unless-stopped
     depends_on:
