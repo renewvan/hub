@@ -174,16 +174,18 @@ def make_handler(auth: Auth):
                 if not 0 < length <= MAX_BODY:
                     raise ValueError
                 data = json.loads(self.rfile.read(length))
-                user, password = data["user"], data["password"]
-                if not isinstance(user, str) or not isinstance(password, str):
+                # The user is optional: there is one account, so the password alone signs in.
+                user, password = data.get("user"), data["password"]
+                if not isinstance(user, (str, type(None))) or not isinstance(password, str):
                     raise ValueError
             except (ValueError, KeyError, TypeError):
                 return self.send(400, {"error": "Bad request."})
-            if auth.attempt(ip, user, password):
+            if auth.attempt(ip, auth.user if user is None else user, password):
                 return self.send(
                     200, {"ok": True}, {"Set-Cookie": cookie_header(auth.issue(), SESSION_SECONDS)}
                 )
-            return self.send(401, {"error": "Wrong user or password."})
+            error = "Wrong password." if user is None else "Wrong user or password."
+            return self.send(401, {"error": error})
 
     return Handler
 
