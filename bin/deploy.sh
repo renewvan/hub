@@ -462,7 +462,7 @@ fi
 # running container keeps reading until it restarts. Restart it only when the running copy differs from the
 # synced one (or cannot be read): a brief TLS blip; the root CA lives in the caddy-data volume, so devices
 # keep trusting it.
-if [[ "\$(docker compose exec -T caddy md5sum /etc/caddy/Caddyfile 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/caddy/Caddyfile | cut -d' ' -f1)" ]]; then
+if [[ "\$(docker compose exec -T caddy md5sum /etc/caddy/Caddyfile </dev/null 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/caddy/Caddyfile | cut -d' ' -f1)" ]]; then
   echo "==> Caddyfile changed: restarting caddy"
   docker compose restart caddy
 fi
@@ -472,12 +472,12 @@ docker compose restart grafana
 # login bind-mounts login.py as a single file too, so a deploy that changes it leaves the running
 # container on the old code. Restart it only when the running copy differs from the synced one (or
 # cannot be read): sessions are signed cookies, not server state, so a restart signs nobody out.
-if [[ "\$(docker compose exec -T login md5sum /app/login.py 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/login/login.py | cut -d' ' -f1)" ]]; then
+if [[ "\$(docker compose exec -T login md5sum /app/login.py </dev/null 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/login/login.py | cut -d' ' -f1)" ]]; then
   echo "==> login.py changed: restarting login"
   docker compose restart login
 fi
 # go2rtc.yaml is a single-file bind mount as well: a changed stream list or RTSP setting needs a restart.
-if [[ "\$(docker compose exec -T go2rtc md5sum /config/go2rtc.yaml 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/go2rtc.yaml | cut -d' ' -f1)" ]]; then
+if [[ "\$(docker compose exec -T go2rtc md5sum /config/go2rtc.yaml </dev/null 2>/dev/null | cut -d' ' -f1)" != "\$(md5sum docker/go2rtc.yaml | cut -d' ' -f1)" ]]; then
   echo "==> go2rtc.yaml changed: restarting go2rtc"
   docker compose restart go2rtc
 fi
