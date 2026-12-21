@@ -104,6 +104,18 @@ class LoginTest(unittest.TestCase):
             self.assertIsNone(res.getheader("Set-Cookie"))
             self.assertEqual(json.loads(data)["error"], "Wrong user or password.")
 
+    def test_password_alone_signs_in_as_the_one_account(self):
+        def sign_in(password):
+            body = {"password": password}
+            return self.call("POST", "/login", body, {"Content-Length": str(len(json.dumps(body)))})
+
+        res, _ = sign_in("s3cret")
+        self.assertEqual(res.status, 200)
+        self.assertIn("renewvan_session=", res.getheader("Set-Cookie"))
+        res, data = sign_in("nope")
+        self.assertEqual(res.status, 401)
+        self.assertEqual(json.loads(data)["error"], "Wrong password.")
+
     def test_five_failures_lock_the_address_for_a_minute(self):
         for _ in range(5):
             self.assertEqual(self.sign_in("nope")[0].status, 401)
